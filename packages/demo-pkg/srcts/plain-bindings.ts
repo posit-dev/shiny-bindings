@@ -11,6 +11,10 @@ makeOutputBinding<{ value: number }>({
   setup: (el) => {
     return {
       onNewValue: (payload) => {
+        if (payload === null) {
+          el.innerHTML = "";
+          return;
+        }
         el.innerHTML = `
           <span>I am a plain output with value:</span>
           <strong> ${payload.value} </strong>

@@ -4,10 +4,11 @@ import { Shiny } from "./utils";
  * Callbacks that an element can use for rendering a custom output binding.
  * @template T The type of the data that will be passed to the element
  * @property onNewValue A function that will be called when there is new data
- * to render
+ * to render. It receives `null` when the server sends an empty value (for
+ * example, when the render function returns `None`). Clear the output then.
  */
 type BindingCallbacks<T> = {
-  onNewValue: (x: T) => void;
+  onNewValue: (x: T | null) => void;
 };
 
 /**
@@ -71,8 +72,8 @@ export function makeOutputBinding<T>({
       return callbacks;
     }
 
-    override renderValue(el: HTMLElement, data: T): void {
-      this.getCallbacks(el).onNewValue(data ?? {});
+    override renderValue(el: HTMLElement, data: T | null): void {
+      this.getCallbacks(el).onNewValue(data);
     }
   }
 

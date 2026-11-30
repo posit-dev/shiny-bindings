@@ -29,8 +29,8 @@ export class CustomComponentEl extends LitElement {
   @property({ type: Number })
   count = 0;
 
-  onNewValue(payload: Payload) {
-    this.count = payload.value;
+  onNewValue(payload: Payload | null) {
+    this.count = payload === null ? 0 : payload.value;
   }
 
   override render() {

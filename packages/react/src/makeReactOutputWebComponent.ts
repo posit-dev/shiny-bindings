@@ -10,7 +10,8 @@ import { createRoot } from "react-dom/client";
  * styles of the component can be completely isolated from external css.
  *
  * @param tagName The name of the custom element to create
- * @param renderComp A function that renders the react component into the custom element
+ * @param renderComp A function that renders the react component into the custom element.
+ * It receives `null` when the server sends an empty value; return `null` to clear the output.
  * @returns A Shiny input binding
  */
 
@@ -19,14 +20,14 @@ export function makeReactOutputWebComponent<T>({
   renderComp,
 }: {
   tagName: string;
-  renderComp: (payload: T) => ReactNode;
+  renderComp: (payload: T | null) => ReactNode;
 }) {
   class OutputComponent extends HTMLElement {
     /**
      * Function to run when the a new color is shown. First updates the value and
      * then tells Shiny that there is an updated value
      */
-    onNewValue(x: T) {
+    onNewValue(x: T | null) {
       createRoot(this).render(renderComp(x));
     }
   }
@@ -52,7 +53,7 @@ export function makeReactOutputWebComponent<T>({
      * @param payload An object as provided from server with the
      * `render_testing_output_comp` function
      */
-    override renderValue(el: HTMLElement, payload: T) {
+    override renderValue(el: HTMLElement, payload: T | null) {
       // Return early if el is not an instance of the custom element
       if (!(el instanceof OutputComponent)) {
         return;
