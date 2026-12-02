@@ -3,8 +3,9 @@ import { Shiny } from "./utils";
 /**
  * Make a custom input binding
  *
- * @param name The name of the binding. This will be used to register the binding with
- * Shiny. Must be unique.
+ * @param name The name of the binding. Used to register it with Shiny (must be
+ * unique) and, by default, to find elements with `class="{name}"`. No custom
+ * element is created; use the web component helpers for that.
  * @param selector The selector to use to find the element to bind to. Defaults to looking for
  * a class with the same name as the binding.
  * @param setup A function that will be called when the element is first bound. Arguments are
