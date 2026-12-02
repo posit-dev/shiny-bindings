@@ -51,6 +51,20 @@ jobs:
       - name: Bundle the demo
         run: npm run build -w packages/demo-pkg
 
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: packages/demo-pkg/pyproject.toml
+      - name: Install the demo package and test tools
+        run: |
+          pip install -e "packages/demo-pkg[test]"
+          playwright install --with-deps chromium
+
+      - name: Run browser tests against the demo
+        # Uses the bundle built above, so each job tests its own React version.
+        run: pytest packages/demo-pkg
+
       - name: Check the committed demo bundle is current
         # The committed bundle is built with React 19 from the lockfile, so
         # other React versions always differ from it.

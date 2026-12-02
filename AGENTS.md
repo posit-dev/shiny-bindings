@@ -17,11 +17,17 @@ npm ci                                  # Install all workspaces from the root
 npm run build                           # tsc for core, then react (-> packages/*/dist/)
 npm run type-check                      # tsc --noEmit for the demo, which uses both packages
 npm run build -w packages/demo-pkg      # esbuild -> packages/demo-pkg/custom_component/distjs/index.js
+
+pip install -e "packages/demo-pkg[test]" # in a virtualenv
+playwright install chromium
+pytest packages/demo-pkg                # browser tests against the demo app
 ```
 
-There are no automated tests. CI (`.github/workflows/build.yaml`) runs the
-commands above and fails if the committed demo bundle is out of date.
-Check behavior by hand with the demo app (see `memory-bank/demoPkg.md`).
+The only automated tests are the browser tests in
+`packages/demo-pkg/tests/`. They run the demo app and click each input
+(see `memory-bank/demoPkg.md`). CI (`.github/workflows/build.yaml`) runs
+the commands above with React 18 and 19, and fails if the committed demo
+bundle is out of date.
 
 ## Memory Bank
 
@@ -38,7 +44,7 @@ the `!/.agents/skills/<name>/` lines in `.gitignore` to match.
 Start with:
 
 - `memory-bank/architecture.md` - the packages, the binding helper styles, and how each registers with Shiny
-- `memory-bank/demoPkg.md` - the demo Python package and how to check a change by hand
+- `memory-bank/demoPkg.md` - the demo Python package, its browser tests, and how to check a change by hand
 - `memory-bank/releasing.md` - versions, dependency ranges, `news.md`, and npm publishing
 - `memory-bank/commitConventions.md` - commit messages, PR titles, merging
 
