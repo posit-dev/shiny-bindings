@@ -151,3 +151,45 @@ def test_react_webcomponent_output_reuses_root(
     output.expect.to_contain_text("(render 5)")
 
     assert console_errors == []
+
+
+def test_react_input_children_are_shown_and_bound(
+    page: Page, app: ShinyAppProc, console_errors: list[str]
+) -> None:
+    """
+    React clears the element on its first render. Children from the server
+    must be put back, and Shiny inputs and outputs inside them must work.
+    """
+    page.goto(app.url)
+
+    text = controller.InputText(page, "childText")
+    text_out = controller.OutputText(page, "childTextOut")
+
+    # The children sit inside the React input, next to its button.
+    expect(page.locator("#reactInput #childText")).to_have_count(1)
+    expect(page.locator("#reactInput button")).to_have_count(1)
+
+    text.set("hello")
+    text_out.expect_value("You typed: hello")
+
+    expect(page.locator("#reactWebcomponentInput em")).to_have_text(
+        "Plain HTML passed as a child"
+    )
+
+    assert console_errors == []
+
+
+def test_children_in_dynamic_ui_are_initialized(
+    page: Page, app: ShinyAppProc, console_errors: list[str]
+) -> None:
+    """
+    In dynamic UI, the custom element takes its children out before Shiny
+    looks inside it. The slider only gets its handle when the React helper
+    runs Shiny's initialize step itself.
+    """
+    page.goto(app.url)
+
+    expect(page.locator("#dynamicInput button")).to_have_count(1)
+    expect(page.locator("#dynamicInput .irs-handle")).to_have_count(1)
+
+    assert console_errors == []

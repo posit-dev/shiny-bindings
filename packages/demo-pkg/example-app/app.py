@@ -10,7 +10,7 @@ from custom_component import (
     react_webcomponent_input,
 )
 
-from shiny import App, Inputs, ui
+from shiny import App, Inputs, render, ui
 
 app_ui = ui.page_fluid(
     # Shiny sends `null` to an output when its render function returns `None`.
@@ -23,15 +23,28 @@ app_ui = ui.page_fluid(
     ),
     ui.card(
         ui.card_header("React"),
-        react_input("reactInput", label="Count from 10", value=10),
+        react_input(
+            "reactInput",
+            ui.input_text("childText", "A Shiny input passed as a child"),
+            ui.output_text("childTextOut"),
+            label="Count from 10",
+            value=10,
+        ),
         react_output("reactOutput"),
     ),
     ui.card(
         ui.card_header("React webcomponents"),
         react_webcomponent_input(
-            "reactWebcomponentInput", label="Count from 100", value=100
+            "reactWebcomponentInput",
+            ui.tags.em("Plain HTML passed as a child"),
+            label="Count from 100",
+            value=100,
         ),
         react_webcomponent_output("reactWebcomponentOutput"),
+    ),
+    ui.card(
+        ui.card_header("React webcomponent in dynamic UI"),
+        ui.output_ui("dynamicUi"),
     ),
     ui.card(
         ui.card_header("Webcomponents"),
@@ -53,6 +66,20 @@ def server(input: Inputs):
         if input.clear():
             return None
         return input.reactInput()
+
+    @render.text
+    def childTextOut():
+        return f"You typed: {input.childText()}"
+
+    # A slider needs Shiny's initialize step. Inside dynamic UI, the React
+    # helper is the only thing that runs it for children.
+    @render.ui
+    def dynamicUi():
+        return react_webcomponent_input(
+            "dynamicInput",
+            ui.input_slider("childSlider", "A slider passed as a child", 0, 10, 5),
+            label="Count from 0",
+        )
 
     @render_custom_output
     def reactWebcomponentOutput():

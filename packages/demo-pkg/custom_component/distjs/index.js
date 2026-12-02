@@ -24023,6 +24023,40 @@
   // ../react/dist/makeReactInput.js
   var import_client = __toESM(require_client());
 
+  // ../react/dist/children.js
+  var import_react = __toESM(require_react());
+  function takeChildNodes(el) {
+    const nodes = Array.from(el.childNodes);
+    el.replaceChildren();
+    return nodes;
+  }
+  function DomChildren({ nodes }) {
+    const ref = (0, import_react.useRef)(null);
+    (0, import_react.useLayoutEffect)(() => {
+      const wrapper = ref.current;
+      if (!wrapper)
+        return;
+      wrapper.append(...nodes);
+      window.Shiny?.initializeInputs?.(wrapper);
+      void window.Shiny?.bindAll?.(wrapper);
+      return () => {
+        window.Shiny?.unbindAll?.(wrapper);
+        wrapper.replaceChildren();
+      };
+    }, [nodes]);
+    return (0, import_react.createElement)("div", { ref, style: { display: "contents" } });
+  }
+  function hasContent(node) {
+    if (node.nodeType === Node.COMMENT_NODE)
+      return false;
+    if (node.nodeType === Node.TEXT_NODE)
+      return node.textContent?.trim() !== "";
+    return true;
+  }
+  function domChildren(nodes) {
+    return nodes.some(hasContent) ? (0, import_react.createElement)(DomChildren, { nodes }) : null;
+  }
+
   // ../react/dist/utils.js
   function readProps(el) {
     return { ...el.dataset };
@@ -24043,11 +24077,13 @@
         const props = readProps(el);
         const value = resolveInitialValue(initialValue, { el, props });
         updateValue(value);
+        const children = domChildren(takeChildNodes(el));
         (0, import_client.createRoot)(el).render(renderComp({
           initialValue: value,
           updateValue: (x2) => updateValue(x2, priority === "deferred"),
           props,
-          el
+          el,
+          children
         }));
       }
     });
@@ -24076,12 +24112,14 @@
         }
         const props = readProps(this);
         this.value = resolveInitialValue(initialValue, { el: this, props });
+        const children = domChildren(takeChildNodes(this));
         this.root = (0, import_client2.createRoot)(this);
         this.root.render(renderComp({
           initialValue: this.value,
           onNewValue: (x2) => this.onNewValue(x2),
           props,
-          el: this
+          el: this,
+          children
         }));
       }
     }
@@ -24133,13 +24171,13 @@
   }
 
   // srcts/react-components.tsx
-  var import_react = __toESM(require_react());
+  var import_react2 = __toESM(require_react());
   makeReactOutput({
     name: "custom-react-output",
     renderComp: (payload) => {
       if (payload === null)
         return null;
-      return /* @__PURE__ */ import_react.default.createElement(
+      return /* @__PURE__ */ import_react2.default.createElement(
         "div",
         {
           style: {
@@ -24148,29 +24186,31 @@
           }
         },
         "I am a react output with value: ",
-        /* @__PURE__ */ import_react.default.createElement("strong", null, payload.value)
+        /* @__PURE__ */ import_react2.default.createElement("strong", null, payload.value)
       );
     }
   });
   makeReactInput({
     name: "custom-react-input",
     initialValue: ({ props }) => Number(props.value ?? 0),
-    renderComp: ({ initialValue, updateValue, props }) => /* @__PURE__ */ import_react.default.createElement(
+    renderComp: ({ initialValue, updateValue, props, children }) => /* @__PURE__ */ import_react2.default.createElement(
       MyInput,
       {
         label: props.label ?? "React",
         value: initialValue,
         updateValue
-      }
+      },
+      children
     )
   });
   function MyInput({
     label,
     value,
-    updateValue
+    updateValue,
+    children
   }) {
-    const [val, setVal] = import_react.default.useState(value);
-    return /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement(
+    const [val, setVal] = import_react2.default.useState(value);
+    return /* @__PURE__ */ import_react2.default.createElement(import_react2.default.Fragment, null, /* @__PURE__ */ import_react2.default.createElement(
       "button",
       {
         onClick: () => {
@@ -24180,30 +24220,31 @@
         }
       },
       label
-    ));
+    ), children);
   }
   makeReactInputWebcomponent({
     tagName: "react-webcomponent-input",
     initialValue: ({ props }) => Number(props.value ?? 0),
-    renderComp: ({ initialValue, onNewValue, props }) => /* @__PURE__ */ import_react.default.createElement(
+    renderComp: ({ initialValue, onNewValue, props, children }) => /* @__PURE__ */ import_react2.default.createElement(
       MyInput,
       {
         label: props.label ?? "React",
         value: initialValue,
         updateValue: onNewValue
-      }
+      },
+      children
     )
   });
   makeReactOutputWebComponent({
     tagName: "react-webcomponent-output",
-    renderComp: (payload) => /* @__PURE__ */ import_react.default.createElement(MyWebComponentOutput, { payload })
+    renderComp: (payload) => /* @__PURE__ */ import_react2.default.createElement(MyWebComponentOutput, { payload })
   });
   function MyWebComponentOutput({ payload }) {
-    const renderCount = import_react.default.useRef(0);
+    const renderCount = import_react2.default.useRef(0);
     renderCount.current += 1;
     if (payload === null)
       return null;
-    return /* @__PURE__ */ import_react.default.createElement(
+    return /* @__PURE__ */ import_react2.default.createElement(
       "div",
       {
         style: {
@@ -24213,7 +24254,7 @@
       },
       "I am a react webcomponent output with value:",
       " ",
-      /* @__PURE__ */ import_react.default.createElement("strong", null, payload.value),
+      /* @__PURE__ */ import_react2.default.createElement("strong", null, payload.value),
       " (render ",
       renderCount.current,
       ")"

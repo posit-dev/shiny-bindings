@@ -31,12 +31,14 @@ type InputProps = { label?: string; value?: string };
 makeReactInput<number, InputProps>({
   name: "custom-react-input",
   initialValue: ({ props }) => Number(props.value ?? 0),
-  renderComp: ({ initialValue, updateValue, props }) => (
+  renderComp: ({ initialValue, updateValue, props, children }) => (
     <MyInput
       label={props.label ?? "React"}
       value={initialValue}
       updateValue={updateValue}
-    />
+    >
+      {children}
+    </MyInput>
   ),
 });
 
@@ -44,10 +46,12 @@ function MyInput({
   label,
   value,
   updateValue,
+  children,
 }: {
   label: string;
   value: number;
   updateValue: (val: number) => void;
+  children?: React.ReactNode;
 }) {
   const [val, setVal] = React.useState(value);
 
@@ -62,6 +66,7 @@ function MyInput({
       >
         {label}
       </button>
+      {children}
     </>
   );
 }
@@ -69,12 +74,14 @@ function MyInput({
 makeReactInputWebcomponent<number, InputProps>({
   tagName: "react-webcomponent-input",
   initialValue: ({ props }) => Number(props.value ?? 0),
-  renderComp: ({ initialValue, onNewValue, props }) => (
+  renderComp: ({ initialValue, onNewValue, props, children }) => (
     <MyInput
       label={props.label ?? "React"}
       value={initialValue}
       updateValue={onNewValue}
-    />
+    >
+      {children}
+    </MyInput>
   ),
 });
 
