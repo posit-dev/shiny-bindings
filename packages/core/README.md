@@ -50,7 +50,7 @@ A function for creating and registering a custom output binding with Shiny.
 Takes an object with the following properties:
 
 - `name`: The name of the output binding to register with Shiny.
-- `setup`: A function that takes an `HTMLElement` and returns an object with a `onNewValue` function. The function should setup the output binding and return an object with a `onNewValue` function. The `onNewValue` function will be called whenever the output binding value changes.
+- `setup`: A function that takes an `HTMLElement` and returns an object with a `onNewValue` function. The function should setup the output binding and return an object with a `onNewValue` function. The `onNewValue` function will be called whenever the output binding value changes. It receives `null` when the server sends an empty value (for example, when the render function returns `None`), so clear the output in that case.
 - `selector` (Optional) A css selector for finding the element to render the output into in the UI. Defaults to selecting an element with the class of `name`. I.e. `.${name}`.
 
 ```typescript
@@ -59,6 +59,10 @@ makeOutputBinding<{ value: number }>({
   setup: (el) => {
     return {
       onNewValue: (payload) => {
+        if (payload === null) {
+          el.innerHTML = "";
+          return;
+        }
         el.innerHTML = `
           <span>I am a plain output with value:</span>
           <strong> ${payload.value} </strong>

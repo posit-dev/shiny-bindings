@@ -8,16 +8,19 @@ type Payload = { value: number };
 
 makeReactOutput<Payload>({
   name: "custom-react-output",
-  renderComp: ({ value }) => (
-    <div
-      style={{
-        border: "1px solid black",
-        padding: "1rem",
-      }}
-    >
-      I am a react output with value: <strong>{value}</strong>
-    </div>
-  ),
+  renderComp: (payload) => {
+    if (payload === null) return null;
+    return (
+      <div
+        style={{
+          border: "1px solid black",
+          padding: "1rem",
+        }}
+      >
+        I am a react output with value: <strong>{payload.value}</strong>
+      </div>
+    );
+  },
 });
 
 makeReactInput<number>({

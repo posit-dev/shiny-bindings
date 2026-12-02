@@ -51,17 +51,18 @@ Arguments:
 
 - `name`: The name of the output binding to register with Shiny.
 - `renderComp`: Function to render the react component given a provided value. This function will be re-rendered every time the value of the output binding changes. Arguments:
-  - `value`: The value of the output binding.
+  - `payload`: The value of the output binding, or `null` when the server sends an empty value. Return `null` to clear the output.
 - `selector` (Optional) A css selector for finding the element to render the output into in the UI. Defaults to selecting an element with the class of `name`. I.e. `.${name}`.
 
 ```typescript
 makeReactOutput<{ value: string }>({
   name: "custom-react-output",
-  renderComp: ({ value }) => (
-    <div>
-      I am a react output with value: <strong>{value}</strong>
-    </div>
-  ),
+  renderComp: (payload) =>
+    payload === null ? null : (
+      <div>
+        I am a react output with value: <strong>{payload.value}</strong>
+      </div>
+    ),
 });
 ```
 
@@ -102,13 +103,14 @@ Make a custom Shiny input binding using a react component. Takes care of registe
 Arguments:
 
 - `tagName`: The name of the custom element that will be used to render the React component.
-- `renderComp`: A function that setsup the react component. Is a function that takes as an argument the payload sent over from the server. This is set by the user and can/should be typed to match the payload sent from the server on the TS side with the generic argument. Ex.
+- `renderComp`: A function that setsup the react component. Is a function that takes as an argument the payload sent over from the server. This is set by the user and can/should be typed to match the payload sent from the server on the TS side with the generic argument. The payload is `null` when the server sends an empty value. Ex.
 
 ```typescript
 makeReactOutput<{ value: number }>({
   tagName: "testing-output-comp",
-  renderComp: ({ value }) => {
-    return <div>My value is: {value}</div>;
+  renderComp: (payload) => {
+    if (payload === null) return null;
+    return <div>My value is: {payload.value}</div>;
   },
 });
 ```

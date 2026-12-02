@@ -23609,7 +23609,7 @@
         return callbacks;
       }
       renderValue(el, data) {
-        this.getCallbacks(el).onNewValue(data ?? {});
+        this.getCallbacks(el).onNewValue(data);
       }
     }
     Shiny2.outputBindings.register(new NewCustomBinding(), `${name}-Binding`);
@@ -23640,6 +23640,10 @@
     setup: (el) => {
       return {
         onNewValue: (payload) => {
+          if (payload === null) {
+            el.innerHTML = "";
+            return;
+          }
           el.innerHTML = `
           <span>I am a plain output with value:</span>
           <strong> ${payload.value} </strong>
@@ -23706,17 +23710,21 @@
   var import_react = __toESM(require_react());
   makeReactOutput({
     name: "custom-react-output",
-    renderComp: ({ value }) => /* @__PURE__ */ import_react.default.createElement(
-      "div",
-      {
-        style: {
-          border: "1px solid black",
-          padding: "1rem"
-        }
-      },
-      "I'm a react output with value ",
-      /* @__PURE__ */ import_react.default.createElement("strong", null, value)
-    )
+    renderComp: (payload) => {
+      if (payload === null)
+        return null;
+      return /* @__PURE__ */ import_react.default.createElement(
+        "div",
+        {
+          style: {
+            border: "1px solid black",
+            padding: "1rem"
+          }
+        },
+        "I am a react output with value: ",
+        /* @__PURE__ */ import_react.default.createElement("strong", null, payload.value)
+      );
+    }
   });
   makeReactInput({
     name: "custom-react-input",
@@ -24366,9 +24374,11 @@
   `;
     }
     onNewValue(payload) {
-      this.count = payload.value;
+      this.count = payload === null ? null : payload.value;
     }
     render() {
+      if (this.count === null)
+        return T;
       return x`
       <span>I am a webcomponent output with value:</span>
       <strong part="display">${this.count} </strong>

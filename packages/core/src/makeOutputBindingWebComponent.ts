@@ -6,10 +6,11 @@ import { Shiny } from "./utils";
  * binding by Shiny when paired with `makeOutputBinding()`.
  * @template T The type of the data that will be passed to the element
  * @property onNewValue A function that will be called when there is new data
- * to render
+ * to render. It receives `null` when the server sends an empty value (for
+ * example, when the render function returns `None`). Clear the output then.
  */
 export interface CustomElementOutput<T> extends HTMLElement {
-  onNewValue: (x: T) => void;
+  onNewValue: (x: T | null) => void;
 }
 
 /**
@@ -41,7 +42,7 @@ export function makeOutputBindingWebComponent<
       return $(scope).find(tagName) as JQuery<El>;
     }
 
-    override renderValue(el: El, data: T): void {
+    override renderValue(el: El, data: T | null): void {
       el.onNewValue(data);
     }
   }
