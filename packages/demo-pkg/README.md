@@ -2,20 +2,27 @@ This repo is an example of a python package that utilizes the helper functions i
 
 ## Developing using this package
 
-In the `packages/core` folder:
+From the repo root, install and build core and react:
+
+```bash
+npm ci
+npm run build
+```
+
+In the `packages/core` folder (to rebuild core on change):
 
 ```bash
 npm run watch
 ```
 
-In the `example-app` folder:
+In the `packages/demo-pkg` folder:
 
 ```bash
-npm install-pkg
+npm run install-pkg
 
 npm run watch
 ```
 
-Run app in `example-app` folder with the vscode extension play button.
+Run `example-app/app.py` with the VS Code extension play button, or `shiny run --reload example-app/app.py`.
 
 Changes to the core package will be automatically picked up by the example app and reloaded.

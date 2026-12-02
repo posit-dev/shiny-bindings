@@ -43,7 +43,7 @@ function MyInput({
   return (
     <>
       <button
-        onClick={(e) => {
+        onClick={() => {
           const newVal = val + 1;
           setVal(newVal);
           updateValue(newVal);

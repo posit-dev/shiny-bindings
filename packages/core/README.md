@@ -1,6 +1,6 @@
 # `@posit-dev/shiny-bindings-core`
 
-This is package contains helpers for setting up input and output bindings for Shiny apps. It assumes that Web Components will be the method of choice for creating custom input and output bindings.
+This package contains helpers for setting up input and output bindings for Shiny apps. It assumes that Web Components will be the method of choice for creating custom input and output bindings.
 
 ## Want to use React instead of webcomponents? See `@posit-dev/shiny-bindings-react`
 
@@ -77,11 +77,11 @@ makeOutputBinding<{ value: number }>({
 
 ### `makeInputBindingWebComponent()`
 
-Function for creating a custom input binding given a tag name for a custom element (following the `CustomElementInput` interface.) Function takes care of registering input binding to ShinyCustomElementInput.
+Function for creating a custom input binding given a tag name for a custom element (following the `CustomElementInput` interface.) Function takes care of registering the custom element and the input binding to Shiny.
 
 ### `makeOutputBindingWebComponent()`
 
-Function for creating a custom output binding given a tag name for a custom element (following the `CustomElementOutput` interface.) Function takes care of registering output binding to Shiny.
+Function for creating a custom output binding given a tag name for a custom element (following the `CustomElementOutput` interface.) Function takes care of registering the custom element and the output binding to Shiny.
 
 ### `CustomElementInput`
 
@@ -89,9 +89,7 @@ Typescript interface for the `input` element. Extends the default `HTMLElement` 
 
 ### `CustomElementOutput`
 
-Typescript interface for the `output` element. Extends the default `HTMLElement` to include the `value` property for holding the output value.
-
-An element that implements this interface should watch for changes in the `value` property and update the rending accordingly.
+Typescript interface for the `output` element. Extends the default `HTMLElement` to include an `onNewValue()` method. The output binding calls it with each new value from the server (or `null` when the server sends an empty value), and the element should update its rendering.
 
 ## Development
 

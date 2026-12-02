@@ -25,6 +25,7 @@
     "noImplicitOverride": true,
     "esModuleInterop": true,
     "strict": true,
+    "jsx": "react",
     "plugins": [
       {
         "name": "ts-lit-plugin",
@@ -32,6 +33,6 @@
       }
     ]
   },
-  "include": ["srcts/**/*.ts", "srcts/index.tsx"],
+  "include": ["srcts/**/*.ts", "srcts/**/*.tsx"],
   "exclude": []
 }

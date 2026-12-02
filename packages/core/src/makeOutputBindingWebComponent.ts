@@ -3,7 +3,7 @@ import { Shiny } from "./utils";
 
 /**
  * A custom element that extends this interface will be treated as an output
- * binding by Shiny when paired with `makeOutputBinding()`.
+ * binding by Shiny when paired with `makeOutputBindingWebComponent()`.
  * @template T The type of the data that will be passed to the element
  * @property onNewValue A function that will be called when there is new data
  * to render. It receives `null` when the server sends an empty value (for
@@ -22,7 +22,6 @@ export interface CustomElementOutput<T> extends HTMLElement {
  * @param opts.registerElement Whether to register the webcomponent used for the
  * output. Defaults to true.
  */
-
 export function makeOutputBindingWebComponent<
   T,
   El extends CustomElementOutput<T> = CustomElementOutput<T>
@@ -31,11 +30,13 @@ export function makeOutputBindingWebComponent<
   el: Constructor<El>,
   opts: {
     registerElement?: boolean;
-  } = { registerElement: true }
+  } = {}
 ) {
   if (!Shiny) {
     return;
   }
+
+  const { registerElement = true } = opts;
 
   class NewCustomBinding extends Shiny.OutputBinding {
     override find(scope: HTMLElement): JQuery<El> {
@@ -47,7 +48,7 @@ export function makeOutputBindingWebComponent<
     }
   }
 
-  if (opts.registerElement) {
+  if (registerElement) {
     customElements.define(tagName, el);
   }
 

@@ -7,7 +7,7 @@ from .custom_component import custom_component_deps
 
 def react_input(id: str):
     """
-    A react output.
+    A shiny input to demo makeReactInput().
     """
     return Tag(
         "div",
@@ -20,7 +20,7 @@ def react_input(id: str):
 
 def react_output(id: str):
     """
-    A shiny input to demo makeReactOutput().
+    A shiny output to demo makeReactOutput().
     """
     return Tag(
         "div",

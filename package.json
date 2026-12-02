@@ -1,10 +1,11 @@
 {
   "name": "@posit-dev/shiny-bindings-monorepo",
   "version": "0.0.1",
+  "private": true,
   "description": "Typescript types of component helpers for building JS extensions for Shiny apps",
   "scripts": {
-    "build": "tsc",
-    "prepublishOnly": "npm run build"
+    "build": "npm run build -w packages/core && npm run build -w packages/react",
+    "type-check": "tsc --noEmit -p packages/demo-pkg"
   },
   "author": "Nick Strayer",
   "license": "MIT",

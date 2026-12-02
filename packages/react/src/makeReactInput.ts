@@ -9,7 +9,8 @@ import { createRoot } from "react-dom/client";
  * a class with the same name as the binding.
  * @param initialValue The initial value of the input
  * @param renderComp A function that renders the react component into the custom element
- * @param priority Should the value be immediately updated wait to the next even loop? Typically set at "immediate."
+ * @param priority Should the value be sent right away (`"immediate"`) or wait
+ * for the next event loop (`"deferred"`)? Typically left at `"immediate"`.
  */
 export function makeReactInput<T>({
   name,
@@ -34,7 +35,7 @@ export function makeReactInput<T>({
     name,
     selector,
     setup: (el, updateValue) => {
-      // Fire off onNewValue with the initial value
+      // Send the initial value
       updateValue(initialValue);
 
       createRoot(el).render(

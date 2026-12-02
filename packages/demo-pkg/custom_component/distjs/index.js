@@ -23518,14 +23518,15 @@
   });
 
   // ../core/dist/utils.js
-  var Shiny2 = window.Shiny;
+  var Shiny = window.Shiny;
 
   // ../core/dist/makeInputBindingWebComponent.js
-  function makeInputBindingWebComponent(tagName, el, opts = { registerElement: true, type: null }) {
-    if (!Shiny2) {
+  function makeInputBindingWebComponent(tagName, el, opts = {}) {
+    if (!Shiny) {
       return;
     }
-    class NewCustomBinding extends Shiny2.InputBinding {
+    const { registerElement = true, type = null } = opts;
+    class NewCustomBinding extends Shiny.InputBinding {
       find(scope) {
         return $(scope).find(tagName);
       }
@@ -23533,7 +23534,7 @@
         return el2.value;
       }
       getType(_2) {
-        return opts.type ?? null;
+        return type;
       }
       subscribe(el2, callback) {
         el2.notifyBindingOfChange = (ad) => callback(ad ?? false);
@@ -23543,18 +23544,18 @@
         };
       }
     }
-    if (opts.registerElement) {
+    if (registerElement) {
       customElements.define(tagName, el);
     }
-    Shiny2.inputBindings.register(new NewCustomBinding(), `${tagName}-Binding`);
+    Shiny.inputBindings.register(new NewCustomBinding(), `${tagName}-Binding`);
   }
 
   // ../core/dist/makeInputBinding.js
   function makeInputBinding({ name, selector = `.${name}`, setup }) {
-    if (!Shiny2) {
+    if (!Shiny) {
       return;
     }
-    class NewCustomBinding extends Shiny2.InputBinding {
+    class NewCustomBinding extends Shiny.InputBinding {
       constructor() {
         super(...arguments);
         this.boundElementValues = /* @__PURE__ */ new WeakMap();
@@ -23582,15 +23583,15 @@
         this.boundElementValues.delete(el);
       }
     }
-    Shiny2.inputBindings.register(new NewCustomBinding(), `${name}-Binding`);
+    Shiny.inputBindings.register(new NewCustomBinding(), `${name}-Binding`);
   }
 
   // ../core/dist/makeOutputBinding.js
   function makeOutputBinding({ name, selector = `.${name}`, setup }) {
-    if (!Shiny2) {
+    if (!Shiny) {
       return;
     }
-    class NewCustomBinding extends Shiny2.OutputBinding {
+    class NewCustomBinding extends Shiny.OutputBinding {
       constructor() {
         super(...arguments);
         this.boundElements = /* @__PURE__ */ new WeakMap();
@@ -23612,15 +23613,16 @@
         this.getCallbacks(el).onNewValue(data);
       }
     }
-    Shiny2.outputBindings.register(new NewCustomBinding(), `${name}-Binding`);
+    Shiny.outputBindings.register(new NewCustomBinding(), `${name}-Binding`);
   }
 
   // ../core/dist/makeOutputBindingWebComponent.js
-  function makeOutputBindingWebComponent(tagName, el, opts = { registerElement: true }) {
-    if (!Shiny2) {
+  function makeOutputBindingWebComponent(tagName, el, opts = {}) {
+    if (!Shiny) {
       return;
     }
-    class NewCustomBinding extends Shiny2.OutputBinding {
+    const { registerElement = true } = opts;
+    class NewCustomBinding extends Shiny.OutputBinding {
       find(scope) {
         return $(scope).find(tagName);
       }
@@ -23628,10 +23630,10 @@
         el2.onNewValue(data);
       }
     }
-    if (opts.registerElement) {
+    if (registerElement) {
       customElements.define(tagName, el);
     }
-    Shiny2.outputBindings.register(new NewCustomBinding(), `${tagName}-Binding`);
+    Shiny.outputBindings.register(new NewCustomBinding(), `${tagName}-Binding`);
   }
 
   // srcts/plain-bindings.ts
@@ -23739,7 +23741,7 @@
     return /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement(
       "button",
       {
-        onClick: (e5) => {
+        onClick: () => {
           const newVal = val + 1;
           setVal(newVal);
           updateValue(newVal);

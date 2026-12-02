@@ -40,8 +40,7 @@ changes, so the Python package works without a JS build.
 ```bash
 # from the repo root
 npm ci
-npm run build -w packages/core
-npm run build -w packages/react
+npm run build             # core, then react
 
 cd packages/demo-pkg
 npm run install-pkg        # pip install -e . (use a virtualenv)
@@ -61,6 +60,7 @@ render function return `None` and confirm the output clears.
 ## Type checking
 
 `npm run build` in the demo runs esbuild, which strips types without
-checking them. To type-check, run `npx tsc --noEmit -p packages/demo-pkg`.
-Its `tsconfig.json` `include` lists `srcts/**/*.ts` and `srcts/index.tsx`,
-so `react-components.tsx` is not type-checked.
+checking them. To type-check, run `npm run type-check` from the root
+(`tsc --noEmit -p packages/demo-pkg`). It covers `srcts/**/*.ts` and
+`srcts/**/*.tsx`. CI runs it, and also fails if the committed
+`distjs/index.js` doesn't match a fresh esbuild build.

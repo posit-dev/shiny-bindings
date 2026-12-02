@@ -6,7 +6,7 @@ This file provides guidance to coding agents when working with code in this repo
 
 shiny-bindings is an npm workspaces monorepo of TypeScript helpers for writing custom Shiny input and output bindings:
 
-- `packages/core/` - `@posit-dev/shiny-bindings-core`: plain, class-selector, and web component bindings.
+- `packages/core/` - `@posit-dev/shiny-bindings-core`: class-selector and web component bindings.
 - `packages/react/` - `@posit-dev/shiny-bindings-react`: React wrappers built on core.
 - `packages/demo-pkg/` - a private Shiny for Python package and example app that uses both. It is not published.
 
@@ -14,14 +14,14 @@ shiny-bindings is an npm workspaces monorepo of TypeScript helpers for writing c
 
 ```bash
 npm ci                                  # Install all workspaces from the root
-npm run build -w packages/core          # tsc -> packages/core/dist/
-npm run build -w packages/react         # tsc -> packages/react/dist/ (needs core built first)
+npm run build                           # tsc for core, then react (-> packages/*/dist/)
+npm run type-check                      # tsc --noEmit for the demo, which uses both packages
 npm run build -w packages/demo-pkg      # esbuild -> packages/demo-pkg/custom_component/distjs/index.js
-npm run type-check -w packages/core     # tsc --noEmit
 ```
 
-There are no automated tests or CI yet. Check a change by building every
-package and running the demo app in `packages/demo-pkg/`.
+There are no automated tests. CI (`.github/workflows/build.yaml`) runs the
+three commands above and fails if the committed demo bundle is out of date.
+Check behavior by hand with the demo app (see `memory-bank/demoPkg.md`).
 
 ## Memory Bank
 
