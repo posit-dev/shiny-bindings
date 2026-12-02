@@ -59,7 +59,10 @@ Branch from `origin/main`, then:
    react ranges in `packages/demo-pkg/package.json` to `^<version>`. Do
    this on every release, so react always requires the core it ships with.
 3. Run `npm install` at the root so `package-lock.json` picks up the change.
-4. In `news.md`, rename `# Unreleased` to `# <version>`.
+4. In `news.md`, rename `# Unreleased` to `# <version>`. Check that
+   `packages/core/README.md` and `packages/react/README.md` cover each
+   bullet; they ship in the tarball and are the npm page. If not, fix
+   them in a separate docs PR first.
 5. Run the checks CI runs:
 
    ```bash
@@ -136,3 +139,45 @@ npm view @posit-dev/shiny-bindings-react@<version> version dist.attestations
 
 Both should print the version. Then open a small PR that adds an empty
 `# Unreleased` heading back to the top of `news.md`.
+
+## 8. File follow-ups in other repos
+
+Other repos pin these packages or document their API. Before 1.0 a caret
+range only allows patch updates, so a minor release (`0.1.x` -> `0.2.0`)
+is not picked up until someone raises the range. Check each place and file
+an issue in that repo for the ones that need work:
+
+| Repo | Path | What to check |
+|---|---|---|
+| posit-dev/py-shiny | `shiny/templates/package/js-input/package.json` | core range |
+| posit-dev/py-shiny | `shiny/templates/package/js-output/package.json` | core range |
+| posit-dev/py-shiny | `shiny/templates/package/js-react/package.json` | react range, and the React versions it pins |
+| posit-dev/py-shiny | `shiny/templates/package/*/srcts/` | code still matches the API |
+| posit-dev/py-shiny-site | `docs/custom-components-pkg.qmd` | examples and text match the API; new features worth a mention |
+| posit-dev/py-shiny-validate | `package.json` | core range |
+
+```bash
+gh api repos/posit-dev/py-shiny/contents/shiny/templates/package/js-react/package.json \
+  -q .content | base64 -d | grep shiny-bindings
+```
+
+To catch places added since this list was written:
+
+```bash
+gh search code "shiny-bindings" --owner posit-dev --limit 50 \
+  --json repository,path -q '.[] | "\(.repository.nameWithOwner) \(.path)"' |
+  sort -u | grep -v '^posit-dev/shiny-bindings ' | grep -v '^posit-dev/devrel-io '
+```
+
+Add any new place to the table above.
+
+If there is a release issue in this repo, attach each new issue to it as
+a sub-issue (the API wants the issue's `id`, not its number):
+
+```bash
+id=$(gh api repos/posit-dev/<repo>/issues/<n> -q .id)
+gh api -X POST repos/posit-dev/shiny-bindings/issues/<release-issue>/sub_issues \
+  -F sub_issue_id="$id"
+```
+
+Show the maintainer the issue text before filing.
