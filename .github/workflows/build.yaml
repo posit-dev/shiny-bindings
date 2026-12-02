@@ -24,6 +24,7 @@ jobs:
           node-version: lts/*
           cache: npm
       - run: npm ci
+
       - name: Use React ${{ matrix.react }}
         if: matrix.react != '19'
         env:
@@ -42,12 +43,14 @@ jobs:
           rm -rf package-lock.json node_modules packages/*/node_modules
           npm install
           npm ls react react-dom @types/react @types/react-dom
+
       - name: Build core and react
         run: npm run build
       - name: Type-check the demo
         run: npm run type-check
       - name: Bundle the demo
         run: npm run build -w packages/demo-pkg
+
       - name: Check the committed demo bundle is current
         # The committed bundle is built with React 19 from the lockfile, so
         # other React versions always differ from it.
