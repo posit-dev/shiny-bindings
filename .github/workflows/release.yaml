@@ -1,6 +1,8 @@
 name: Release
 
-# Publish core and react to npm when a GitHub release is published.
+# Stage core and react on npm when a GitHub release is published.
+# A maintainer then approves the staged versions with 2FA (core first);
+# this workflow never publishes straight to the live registry.
 # Bump the versions in a PR first; the release tag must be `v<version>`.
 # core and react share a version, so one tag covers both. If they ever get
 # their own versions, switch to `core/v*` and `react/v*` tags (see
@@ -13,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       dry-run:
-        description: "Run every step but don't publish"
+        description: "Run every step but don't stage"
         type: boolean
         default: true
 
@@ -35,10 +37,11 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          # Trusted publishing needs npm 11.5.1 or later.
           node-version: 24
           registry-url: https://registry.npmjs.org
           cache: npm
+      # `npm stage publish` needs npm 11.15.0 or later.
+      - run: npm install -g npm@latest
       - run: npm ci
 
       - name: Check versions
@@ -65,20 +68,23 @@ jobs:
       - name: Build core and react
         run: npm run build
 
-      - name: Publish
+      - name: Stage on npm
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
         run: |
-          # Core first, so react's range on core can resolve.
+          # `npm stage` ignores workspaces, so run it from each package folder.
           for pkg in core react; do
             name="@posit-dev/shiny-bindings-$pkg"
-            if [ "$DRY_RUN" != "true" ] && npm view "$name@$VERSION" version >/dev/null 2>&1; then
+            if npm view "$name@$VERSION" version >/dev/null 2>&1; then
               echo "$name@$VERSION is already on npm; skipping"
+              # npm stage refuses a published version, even with --dry-run.
+              if [ "$DRY_RUN" = "true" ]; then npm pack --dry-run -w "packages/$pkg"; fi
               continue
             fi
             if [ "$DRY_RUN" = "true" ]; then
-              npm publish -w "packages/$pkg" --access public --dry-run
+              (cd "packages/$pkg" && npm stage publish --access public --dry-run)
             else
-              npm publish -w "packages/$pkg" --access public
+              (cd "packages/$pkg" && npm stage publish --access public)
             fi
           done
+          echo "::notice::Staged $VERSION. Approve core, then react: npm stage list @posit-dev/shiny-bindings-core"

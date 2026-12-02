@@ -38,7 +38,9 @@ rename that heading to the version (`# 0.1.1`).
 
 ## Publishing
 
-CI publishes both packages (`.github/workflows/release.yaml`):
+Releases go through `.github/workflows/release.yaml` and npm staged
+publishing. The workflow only *stages* versions; a maintainer approves them
+with 2FA. The `release` skill (`.agents/skills/release/`) walks through it.
 
 1. In a PR, bump `version` in `packages/core/package.json` and
    `packages/react/package.json` (same number), bump react's range on core
@@ -47,26 +49,37 @@ CI publishes both packages (`.github/workflows/release.yaml`):
 2. Publish a GitHub release on `main` with tag `v<version>` (e.g. `v0.1.1`).
    One tag covers both packages because they share a version. If they
    ever get their own versions, switch to per-package tags (`core/v*`,
-   `react/v*`) and have the workflow publish only the package whose prefix
+   `react/v*`) and have the workflow stage only the package whose prefix
    matches, like posit-dev/shinychat does with `py/v*` and `r/v*`.
 3. The workflow checks that the tag, both package versions, and `news.md`
-   agree, builds, and publishes core then react. A version already on npm
-   is skipped, so a failed run can be re-run.
+   agree, builds, and runs `npm stage publish` for core then react. A
+   version already live on npm is skipped.
+4. Approve the staged versions, **core first**, then react (react's range
+   on core needs core live). On npmjs.com use the Staged Packages tab, or:
 
-The workflow uses npm trusted publishing (OIDC), so no npm token is stored
-in the repo. Each package needs a trusted publisher on npmjs.com pointing at
-`posit-dev/shiny-bindings`, workflow `release.yaml`, environment `npm`.
-Run the workflow by hand (Actions > Release > Run workflow) with `dry-run`
-checked to test it without publishing.
+   ```bash
+   npm stage list @posit-dev/shiny-bindings-core
+   npm stage approve <stage-id>
+   ```
 
-To publish by hand instead:
+   `npm stage` needs npm 11.15.0 or later.
 
-```bash
-npm run build -w packages/core && npm publish -w packages/core
-npm run build -w packages/react && npm publish -w packages/react
-```
+## npm and GitHub setup
+
+- Each package has a trusted publisher on npmjs.com: repo
+  `posit-dev/shiny-bindings`, workflow `release.yaml`, environment `npm`,
+  permission `npm stage publish` only. No npm token is stored in the repo.
+  A new trusted publisher must be used within 2 days or it expires; if it
+  expires, delete and re-add it right before the next release.
+- The `npm` GitHub environment only allows the `main` branch and `v*`
+  tags.
+- Actions > Release > Run workflow with `dry-run` checked tests the build
+  and pack steps without staging. `npm stage` refuses a version that is
+  already live, even as a dry run, so for those the workflow runs
+  `npm pack --dry-run` instead.
+- A version can only be staged once. To re-run a release, approve or
+  reject (`npm stage reject <stage-id>`) what is already staged first.
 
 `prepublishOnly` runs `tsc`, and `files: ["dist"]` limits the tarball to
-`dist/` plus `package.json` and `README.md`. Publish core first so react's
-range can resolve. Check what will ship with `npm pack --dry-run -w
-packages/core`.
+`dist/` plus `package.json` and `README.md`. Check what will ship with
+`npm pack --dry-run -w packages/core`.
