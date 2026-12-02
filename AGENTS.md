@@ -24,9 +24,10 @@ uv run playwright install chromium
 uv run pytest packages/demo-pkg         # browser tests against the demo app
 ```
 
-The only automated tests are the browser tests in
-`packages/demo-pkg/tests/`. They run the demo app and click each input
-(see `memory-bank/demoPkg.md`). CI (`.github/workflows/build.yaml`) runs
+The browser tests in `packages/demo-pkg/tests/` run the demo app and
+click each input (see `memory-bank/demoPkg.md`). `npm run check-pack`
+installs the packed packages in a new project and builds against them
+(see `memory-bank/releasing.md`). CI (`.github/workflows/build.yaml`) runs
 the commands above with React 18 and 19, and fails if the committed demo
 bundle is out of date.
 

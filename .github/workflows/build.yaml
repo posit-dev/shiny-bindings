@@ -46,6 +46,8 @@ jobs:
 
       - name: Build core and react
         run: npm run build
+      - name: Install the packed packages in a new project
+        run: npm run check-pack
       - name: Type-check the demo
         run: npm run type-check
       - name: Bundle the demo

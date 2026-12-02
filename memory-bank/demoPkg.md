@@ -6,7 +6,7 @@ description: "How packages/demo-pkg wires every helper into a Shiny for Python a
 # Demo Package and Testing
 
 `packages/demo-pkg/` is the way to see a change work in a real Shiny app.
-Its browser tests in `tests/` are the repo's only automated tests.
+Its browser tests in `tests/` are the repo's main automated tests.
 
 ## Layout
 
