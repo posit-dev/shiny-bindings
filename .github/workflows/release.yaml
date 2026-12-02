@@ -1,0 +1,81 @@
+name: Release
+
+# Publish core and react to npm when a GitHub release is published.
+# Bump the versions in a PR first; the release tag must be `v<version>`.
+# npm auth uses trusted publishing (OIDC), so no token is stored here.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Run every step but don't publish"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          # Trusted publishing needs npm 11.5.1 or later.
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+
+      - name: Check versions
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          core=$(node -p "require('./packages/core/package.json').version")
+          react=$(node -p "require('./packages/react/package.json').version")
+          echo "core: $core, react: $react, tag: ${TAG:-<none>}"
+          if [ "$core" != "$react" ]; then
+            echo "::error::core ($core) and react ($react) must share a version"
+            exit 1
+          fi
+          if [ -n "$TAG" ] && [ "$TAG" != "v$core" ]; then
+            echo "::error::Release tag $TAG does not match package version v$core"
+            exit 1
+          fi
+          if [ -n "$TAG" ] && grep -q '^# Unreleased' news.md; then
+            echo "::error::news.md still has a '# Unreleased' heading; rename it to '# $core'"
+            exit 1
+          fi
+          echo "VERSION=$core" >> "$GITHUB_ENV"
+
+      - name: Build core and react
+        run: npm run build
+
+      - name: Publish
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+        run: |
+          # Core first, so react's range on core can resolve.
+          for pkg in core react; do
+            name="@posit-dev/shiny-bindings-$pkg"
+            if [ "$DRY_RUN" != "true" ] && npm view "$name@$VERSION" version >/dev/null 2>&1; then
+              echo "$name@$VERSION is already on npm; skipping"
+              continue
+            fi
+            if [ "$DRY_RUN" = "true" ]; then
+              npm publish -w "packages/$pkg" --access public --dry-run
+            else
+              npm publish -w "packages/$pkg" --access public
+            fi
+          done

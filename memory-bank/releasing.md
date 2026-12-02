@@ -38,7 +38,24 @@ rename that heading to the version (`# 0.1.1`).
 
 ## Publishing
 
-Each package publishes on its own:
+CI publishes both packages (`.github/workflows/release.yaml`):
+
+1. In a PR, bump `version` in `packages/core/package.json` and
+   `packages/react/package.json` (same number), bump react's range on core
+   if needed, run `npm install`, and rename `# Unreleased` in `news.md` to
+   `# <version>`. Merge it.
+2. Publish a GitHub release on `main` with tag `v<version>` (e.g. `v0.1.1`).
+3. The workflow checks that the tag, both package versions, and `news.md`
+   agree, builds, and publishes core then react. A version already on npm
+   is skipped, so a failed run can be re-run.
+
+The workflow uses npm trusted publishing (OIDC), so no npm token is stored
+in the repo. Each package needs a trusted publisher on npmjs.com pointing at
+`posit-dev/shiny-bindings`, workflow `release.yaml`, environment `npm`.
+Run the workflow by hand (Actions > Release > Run workflow) with `dry-run`
+checked to test it without publishing.
+
+To publish by hand instead:
 
 ```bash
 npm run build -w packages/core && npm publish -w packages/core
