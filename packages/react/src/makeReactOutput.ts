@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { makeOutputBinding } from "@posit-dev/shiny-bindings-core";
+import { readProps, type Props } from "./utils";
 
 /**
  * Make a custom Shiny output binding using a react component.
@@ -11,25 +12,31 @@ import { makeOutputBinding } from "@posit-dev/shiny-bindings-core";
  * a class with the same name as the binding.
  * @param renderComp A function that renders the react component into the custom element.
  * It receives `null` when the server sends an empty value; return `null` to clear the output.
+ * The second argument holds `props`, the element's `data-*` attributes as
+ * strings (like `el.dataset`), and `el`, the element itself.
  */
-export function makeReactOutput<T>({
+export function makeReactOutput<T, P extends object = Props>({
   name,
   selector,
   renderComp,
 }: {
   name: string;
   selector?: string;
-  renderComp: (payload: T | null) => ReactNode;
+  renderComp: (
+    payload: T | null,
+    args: { props: P; el: HTMLElement }
+  ) => ReactNode;
 }) {
   makeOutputBinding<T>({
     name,
     selector,
     setup: (el) => {
       const root = createRoot(el);
+      const args = { props: readProps<P>(el), el };
 
       return {
         onNewValue: (payload) => {
-          root.render(renderComp(payload));
+          root.render(renderComp(payload, args));
         },
       };
     },

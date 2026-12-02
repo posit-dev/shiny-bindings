@@ -25,18 +25,27 @@ makeReactOutput<Payload>({
   },
 });
 
-makeReactInput<number>({
+/** Props sent from Python as `data-*` attributes. Values are strings. */
+type InputProps = { label?: string; value?: string };
+
+makeReactInput<number, InputProps>({
   name: "custom-react-input",
-  initialValue: 0,
-  renderComp: ({ initialValue, updateValue }) => (
-    <MyInput value={initialValue} updateValue={updateValue} />
+  initialValue: ({ props }) => Number(props.value ?? 0),
+  renderComp: ({ initialValue, updateValue, props }) => (
+    <MyInput
+      label={props.label ?? "React"}
+      value={initialValue}
+      updateValue={updateValue}
+    />
   ),
 });
 
 function MyInput({
+  label,
   value,
   updateValue,
 }: {
+  label: string;
   value: number;
   updateValue: (val: number) => void;
 }) {
@@ -51,17 +60,21 @@ function MyInput({
           updateValue(newVal);
         }}
       >
-        React
+        {label}
       </button>
     </>
   );
 }
 
-makeReactInputWebcomponent<number>({
+makeReactInputWebcomponent<number, InputProps>({
   tagName: "react-webcomponent-input",
-  initialValue: 0,
-  renderComp: ({ initialValue, onNewValue }) => (
-    <MyInput value={initialValue} updateValue={onNewValue} />
+  initialValue: ({ props }) => Number(props.value ?? 0),
+  renderComp: ({ initialValue, onNewValue, props }) => (
+    <MyInput
+      label={props.label ?? "React"}
+      value={initialValue}
+      updateValue={onNewValue}
+    />
   ),
 });
 

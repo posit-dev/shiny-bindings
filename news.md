@@ -1,5 +1,6 @@
 # Unreleased
 
+- The React helpers can now get props from the server. `renderComp()` receives the element's `data-*` attributes as `props` (strings, named like `el.dataset`), along with `el`, the element itself. In Python, htmltools writes `data_label="Hi"` as `data-label="Hi"`. Inputs get them in their argument object; outputs get `{ props, el }` as a second argument. A second type parameter, `P`, types the props. `initialValue` can also be a function of `{ el, props }`, so each input can start from its own value. (#8, #21)
 - `@posit-dev/shiny-bindings-react` now supports React 19. Its `react`, `react-dom`, and `@types/react` peer dependencies accept `^18.2.0 || ^19.0.0`. (#10, #24)
 - Output callbacks (`onNewValue()` and `renderComp()`) are now typed to receive `T | null`. Shiny sends `null` when a render function returns an empty value (for example, `None`), and code that reads the payload without a check throws. This was already true at runtime; the types now say so, so TypeScript flags the missing check. Handle `null` by clearing the output. (#5, #11)
 - `@posit-dev/shiny-bindings-react` now requires `@posit-dev/shiny-bindings-core` `^0.1.0` instead of any version, so an old core left in `node_modules` is no longer reused. (#3)

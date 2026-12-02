@@ -4,37 +4,46 @@ import {
 } from "@posit-dev/shiny-bindings-core";
 import type { ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import {
+  readProps,
+  resolveInitialValue,
+  type InitialValue,
+  type Props,
+} from "./utils";
 
 /**
  * Make a custom Shiny input binding using a react component.
  * @param tagName The name of the custom element to create
- * @param initialValue The initial value of the input
- * @param renderComp A function that renders the react component into the custom element
+ * @param initialValue The initial value of the input. Either a value, or a
+ * function of `{ el, props }` that returns the initial value for one element.
+ * @param renderComp A function that renders the react component into the custom element.
+ * It receives `props`, the element's `data-*` attributes as strings (like
+ * `el.dataset`), and `el`, the element itself.
  * @param priority Should the value be sent right away (`"immediate"`) or wait
  * for the next event loop (`"deferred"`)? Typically left at `"immediate"`.
  */
-export function makeReactInputWebcomponent<T>({
+export function makeReactInputWebcomponent<T, P extends object = Props>({
   tagName,
   initialValue,
   renderComp,
   priority = "immediate",
 }: {
   tagName: string;
-  initialValue: T;
-  renderComp: ({
-    initialValue,
-    onNewValue,
-  }: {
+  initialValue: InitialValue<T, P>;
+  renderComp: (args: {
     initialValue: T;
     onNewValue: (x: T) => void;
+    props: P;
+    el: HTMLElement;
   }) => ReactNode;
   priority?: "immediate" | "deferred";
 }) {
   class InputComponent extends HTMLElement implements CustomElementInput<T> {
     /**
-     * The current value of the input.
+     * The current value of the input. Set from `initialValue` when the
+     * element is first connected.
      */
-    value: T = initialValue;
+    value!: T;
 
     notifyBindingOfChange: (allowDeferred?: boolean) => void = () => null;
 
@@ -55,14 +64,19 @@ export function makeReactInputWebcomponent<T>({
       if (this.root) {
         return;
       }
+      const props = readProps<P>(this);
+      this.value = resolveInitialValue(initialValue, { el: this, props });
+
       // Render the react component into the root
       // Note the use of arrow functions. This makes sure the `this` stays the
       // webcomponent and doesn't get bound away by react.
       this.root = createRoot(this);
       this.root.render(
         renderComp({
-          initialValue: initialValue,
+          initialValue: this.value,
           onNewValue: (x) => this.onNewValue(x),
+          props,
+          el: this,
         })
       );
     }
