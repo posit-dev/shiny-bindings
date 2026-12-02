@@ -18,8 +18,8 @@ import {
  * @param initialValue The initial value of the input. Either a value, or a
  * function of `{ el, props }` that returns the initial value for one element.
  * @param renderComp A function that renders the react component into the custom element.
- * It receives `props`, parsed from the JSON in the element's `data-props`
- * attribute (`{}` when missing), and `el`, the element itself.
+ * It receives `props`, the element's `data-*` attributes as strings (like
+ * `el.dataset`), and `el`, the element itself.
  * @param priority Should the value be sent right away (`"immediate"`) or wait
  * for the next event loop (`"deferred"`)? Typically left at `"immediate"`.
  */

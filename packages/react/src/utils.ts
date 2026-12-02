@@ -1,35 +1,19 @@
 /**
- * Props sent from the server for one element.
+ * Props sent from the server for one element: its `data-*` attributes.
+ * Values are always strings, as in HTML.
  */
-export type Props = Record<string, unknown>;
+export type Props = Record<string, string | undefined>;
 
 /**
- * Read the props stored as JSON in the element's `data-props` attribute.
- * Returns an empty object when the attribute is missing.
+ * Read the element's `data-*` attributes as props. Names are camel-cased like
+ * `el.dataset` (`data-max-value` becomes `maxValue`), and values are strings.
+ *
+ * In Python, htmltools writes `data_label="Hi"` as `data-label="Hi"`.
  *
  * @param el The element the component renders into.
  */
 export function readProps<P extends object = Props>(el: HTMLElement): P {
-  const json = el.dataset.props;
-  if (json === undefined || json === "") {
-    return {} as P;
-  }
-
-  let props: unknown;
-  try {
-    props = JSON.parse(json);
-  } catch (e) {
-    throw new Error(
-      `Could not parse the \`data-props\` attribute of #${el.id} as JSON: ${e}`
-    );
-  }
-
-  if (props === null || typeof props !== "object" || Array.isArray(props)) {
-    throw new Error(
-      `The \`data-props\` attribute of #${el.id} must be a JSON object.`
-    );
-  }
-  return props as P;
+  return { ...el.dataset } as P;
 }
 
 /**

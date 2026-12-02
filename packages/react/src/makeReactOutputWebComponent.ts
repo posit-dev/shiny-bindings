@@ -16,8 +16,8 @@ import { readProps, type Props } from "./utils";
  * @param tagName The name of the custom element to create
  * @param renderComp A function that renders the react component into the custom element.
  * It receives `null` when the server sends an empty value; return `null` to clear the output.
- * The second argument holds `props`, parsed from the JSON in the element's
- * `data-props` attribute (`{}` when missing), and `el`, the element itself.
+ * The second argument holds `props`, the element's `data-*` attributes as
+ * strings (like `el.dataset`), and `el`, the element itself.
  */
 export function makeReactOutputWebComponent<T, P extends object = Props>({
   tagName,

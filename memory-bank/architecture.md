@@ -85,14 +85,15 @@ The custom element owns the value. The binding only connects it to Shiny.
 - `makeReactOutputWebComponent()` defines an `HTMLElement` subclass that
   creates its React root on the first value, and passes it to
   `makeOutputBindingWebComponent()`.
-- Props from the server: all four React helpers read the element's
-  `data-props` attribute as a JSON object (`readProps()` in
-  `react/src/utils.ts`; missing means `{}`, anything but an object
-  throws). Input `renderComp`s get `{ ..., props, el }`; output
+- Props from the server: all four React helpers copy the element's
+  `data-*` attributes into `props` (`readProps()` in `react/src/utils.ts`,
+  a copy of `el.dataset`). Values are strings; there is no JSON step, so
+  Python authors only write `data_label=...` keyword arguments. Input `renderComp`s get `{ ..., props, el }`; output
   `renderComp`s get `(payload, { props, el })`. Props are read once, when
   the element is set up. Input `initialValue` may be a function of
   `{ el, props }` (`resolveInitialValue()`). A function is always called,
-  never used as the value; input values are JSON, so this is safe.
+  never used as the value. Shiny input values are JSON, so a value can't
+  be a function anyway.
 - Each element gets exactly one React root. Calling `createRoot()` again on
   the same element is a React error and throws away component state, so
   keep the root and call `root.render()` for later values.

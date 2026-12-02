@@ -1,8 +1,3 @@
-from __future__ import annotations
-
-import json
-from typing import Any
-
 from htmltools import Tag
 
 from shiny.module import resolve_id
@@ -10,28 +5,22 @@ from shiny.module import resolve_id
 from .custom_component import custom_component_deps
 
 
-def _props_attr(props: dict[str, Any] | None) -> dict[str, str]:
-    """
-    Turn a props dict into the `data-props` attribute the React helpers read.
-    """
-    if not props:
-        return {}
-    return {"data-props": json.dumps(props)}
-
-
-def react_input(id: str, props: dict[str, Any] | None = None):
+def react_input(id: str, label: str = "React", value: int = 0):
     """
     A shiny input to demo makeReactInput().
 
-    `props` is sent to the React component as its `props`. This demo reads
-    `label` and `value` from it.
+    `label` and `value` reach the React component as `props.label` and
+    `props.value`, through `data-*` attributes. Like all attributes, they
+    arrive as strings.
     """
     return Tag(
         "div",
-        {"class": "custom-react-input", **_props_attr(props)},
+        {"class": "custom-react-input"},
         custom_component_deps,
         # Use resolve_id so that our component will work in a module
         id=resolve_id(id),
+        data_label=label,
+        data_value=value,
     )
 
 
@@ -48,19 +37,21 @@ def react_output(id: str):
     )
 
 
-def react_webcomponent_input(id: str, props: dict[str, Any] | None = None):
+def react_webcomponent_input(id: str, label: str = "React", value: int = 0):
     """
     A shiny input to demo makeReactInputWebcomponent().
 
-    `props` is sent to the React component as its `props`. This demo reads
-    `label` and `value` from it.
+    `label` and `value` reach the React component as `props.label` and
+    `props.value`, through `data-*` attributes. Like all attributes, they
+    arrive as strings.
     """
     return Tag(
         "react-webcomponent-input",
-        _props_attr(props),
         custom_component_deps,
         # Use resolve_id so that our component will work in a module
         id=resolve_id(id),
+        data_label=label,
+        data_value=value,
     )
 
 

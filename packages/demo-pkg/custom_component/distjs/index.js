@@ -24025,20 +24025,7 @@
 
   // ../react/dist/utils.js
   function readProps(el) {
-    const json = el.dataset.props;
-    if (json === void 0 || json === "") {
-      return {};
-    }
-    let props;
-    try {
-      props = JSON.parse(json);
-    } catch (e5) {
-      throw new Error(`Could not parse the \`data-props\` attribute of #${el.id} as JSON: ${e5}`);
-    }
-    if (props === null || typeof props !== "object" || Array.isArray(props)) {
-      throw new Error(`The \`data-props\` attribute of #${el.id} must be a JSON object.`);
-    }
-    return props;
+    return { ...el.dataset };
   }
   function resolveInitialValue(initialValue, args) {
     if (typeof initialValue === "function") {
@@ -24167,7 +24154,7 @@
   });
   makeReactInput({
     name: "custom-react-input",
-    initialValue: ({ props }) => props.value ?? 0,
+    initialValue: ({ props }) => Number(props.value ?? 0),
     renderComp: ({ initialValue, updateValue, props }) => /* @__PURE__ */ import_react.default.createElement(
       MyInput,
       {
@@ -24197,7 +24184,7 @@
   }
   makeReactInputWebcomponent({
     tagName: "react-webcomponent-input",
-    initialValue: ({ props }) => props.value ?? 0,
+    initialValue: ({ props }) => Number(props.value ?? 0),
     renderComp: ({ initialValue, onNewValue, props }) => /* @__PURE__ */ import_react.default.createElement(
       MyInput,
       {
