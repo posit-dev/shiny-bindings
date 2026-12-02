@@ -1,7 +1,6 @@
 # Unreleased
 
 - `@posit-dev/shiny-bindings-react` now supports React 19. Its `react`, `react-dom`, and `@types/react` peer dependencies accept `^18.2.0 || ^19.0.0`. (#10, #24)
-
 - Output callbacks (`onNewValue()` and `renderComp()`) are now typed to receive `T | null`. Shiny sends `null` when a render function returns an empty value (for example, `None`), and code that reads the payload without a check throws. This was already true at runtime; the types now say so, so TypeScript flags the missing check. Handle `null` by clearing the output. (#5, #11)
 - `@posit-dev/shiny-bindings-react` now requires `@posit-dev/shiny-bindings-core` `^0.1.0` instead of any version, so an old core left in `node_modules` is no longer reused. (#3)
 - `makeReactOutputWebComponent()` no longer throws when Shiny isn't on the page, keeps one React root per element (so component state survives new values), and registers its binding as `${tagName}-Binding` like the other helpers. (#14, #17)
