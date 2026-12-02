@@ -1,0 +1,66 @@
+---
+title: "Demo Package and Manual Testing"
+description: "How packages/demo-pkg wires every helper into a Shiny for Python app, and how to use it to check a change by hand. Read before changing a helper or the demo."
+---
+
+# Demo Package and Manual Testing
+
+There are no automated tests. `packages/demo-pkg/` is the way to see a
+change work in a real Shiny app.
+
+## Layout
+
+```
+packages/demo-pkg/
+  srcts/
+    index.ts               # imports the three files below
+    plain-bindings.ts      # makeInputBinding / makeOutputBinding
+    react-components.tsx   # makeReactInput / makeReactOutput
+    webcomponents.ts       # lit elements + makeInput/OutputBindingWebComponent
+  custom_component/        # Python package (pyproject.toml at demo-pkg root)
+    custom_component.py    # HTMLDependency pointing at distjs/index.js
+    plain_components.py    # div.custom-component-* UI functions
+    react_components.py    # div.custom-react-* UI functions
+    webcomponents.py       # <webcomponent-input> / <webcomponent-output>
+    render_custom_output.py# Renderer that sends {"value": int}
+    distjs/index.js        # esbuild output, committed to git
+  example-app/app.py       # one card per style, each input feeds its output
+```
+
+The class names and tag names in the Python UI functions must match the
+`name` / `tagName` passed to the TypeScript helpers. The payload sent by
+`render_custom_output` (`{"value": int}`) must match the `T` in the
+TypeScript output helpers.
+
+`distjs/index.js` is committed. Rebuild it when a helper or `srcts/`
+changes, so the Python package works without a JS build.
+
+## Running the demo
+
+```bash
+# from the repo root
+npm ci
+npm run build -w packages/core
+npm run build -w packages/react
+
+cd packages/demo-pkg
+npm run install-pkg        # pip install -e . (use a virtualenv)
+npm run watch              # esbuild --watch into distjs/
+shiny run --reload example-app/app.py
+```
+
+In another terminal, `npm run watch -w packages/core` rebuilds core on
+change; esbuild then picks up the new `dist/`.
+
+## What to check
+
+For each card (Plain, React, Webcomponents), click the input button and
+confirm the output shows the new count. To check the `null` path, make a
+render function return `None` and confirm the output clears.
+
+## Type checking
+
+`npm run build` in the demo runs esbuild, which strips types without
+checking them. To type-check, run `npx tsc --noEmit -p packages/demo-pkg`.
+Its `tsconfig.json` `include` lists `srcts/**/*.ts` and `srcts/index.tsx`,
+so `react-components.tsx` is not type-checked.

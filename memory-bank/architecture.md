@@ -1,0 +1,108 @@
+---
+title: "Architecture"
+description: "The packages, the four binding helper styles, how each one registers with Shiny, and how values flow between the browser and the server. Read before changing any helper in packages/core or packages/react."
+---
+
+# Architecture
+
+## Packages
+
+| Package | Path | npm name | Published |
+|---|---|---|---|
+| core | `packages/core/` | `@posit-dev/shiny-bindings-core` | yes |
+| react | `packages/react/` | `@posit-dev/shiny-bindings-react` | yes |
+| demo | `packages/demo-pkg/` | `custom-component-pkg-template` | no |
+
+The root `package.json` declares `workspaces: ["packages/*"]`, so
+`npm ci` at the root links each package into `node_modules/@posit-dev/`.
+react imports `@posit-dev/shiny-bindings-core` through that link, which
+resolves to `packages/core/dist/` (`main` / `types` in core's
+`package.json`). Build core first.
+
+Both published packages compile with plain `tsc` (`src/` -> `dist/`, ES
+modules, `.d.ts` + source maps). There is no bundler for them; the demo
+uses esbuild.
+
+## Helper styles
+
+Every helper creates a subclass of `Shiny.InputBinding` or
+`Shiny.OutputBinding` and registers one instance of it. They differ in how
+the DOM element is found and who owns the value.
+
+| Helper | File | Finds elements by | Registered as |
+|---|---|---|---|
+| `makeInputBinding()` | `core/src/makeInputBinding.ts` | `selector` (default `.${name}`) | `${name}-Binding` |
+| `makeOutputBinding()` | `core/src/makeOutputBinding.ts` | `selector` (default `.${name}`) | `${name}-Binding` |
+| `makeInputBindingWebComponent()` | `core/src/makeInputBindingWebComponent.ts` | tag name | `${tagName}-Binding` |
+| `makeOutputBindingWebComponent()` | `core/src/makeOutputBindingWebComponent.ts` | tag name | `${tagName}-Binding` |
+| `makeReactInput()` | `react/src/makeReactInput.ts` | wraps `makeInputBinding()` | `${name}-Binding` |
+| `makeReactOutput()` | `react/src/makeReactOutput.ts` | wraps `makeOutputBinding()` | `${name}-Binding` |
+| `makeReactInputWebcomponent()` | `react/src/makeReactInputWebcomponent.ts` | wraps `makeInputBindingWebComponent()` | `${tagName}-Binding` |
+| `makeReactOutputWebComponent()` | `react/src/makeReactOutputWebComponent.ts` | its own `Shiny.OutputBinding` subclass | `tagName` |
+
+Note the file and export casing: `makeReactInputWebcomponent` (lowercase
+`c`) vs `makeReactOutputWebComponent`.
+
+### Plain (selector) bindings
+
+- **Input**: `setup(el, updateValue)` runs once per element, from the
+  binding's `subscribe()`. The binding keeps the latest value in a
+  `WeakMap<HTMLElement, T>`; `getValue()` returns it, or `null` before the
+  first `updateValue()`. `updateValue(x, allowDeferred)` stores `x` and
+  calls Shiny's subscribe callback. Subscribing to an element twice throws.
+  `unsubscribe()` drops the stored value.
+- **Output**: `setup(el)` runs lazily on the first `renderValue()` for that
+  element and returns `{ onNewValue }`. The callbacks are cached in a
+  `WeakMap`, so later values reuse them.
+
+### Web component bindings
+
+The custom element owns the value. The binding only connects it to Shiny.
+
+- **Input**: the element implements `CustomElementInput<T>` (`id`,
+  `value`, `notifyBindingOfChange(allowDeferred?)`). `subscribe()` replaces
+  `notifyBindingOfChange` with a function that calls Shiny's callback;
+  `unsubscribe()` replaces it with a no-op. `getValue()` reads `el.value`.
+  `opts.type` becomes the binding's `getType()`, which picks a server-side
+  input handler.
+- **Output**: the element implements `CustomElementOutput<T>`
+  (`onNewValue(x)`); `renderValue()` calls it.
+- Both call `customElements.define(tagName, el)` when
+  `opts.registerElement` is true (the default object is
+  `{ registerElement: true }`).
+
+### React bindings
+
+- `makeReactInput()` calls `updateValue(initialValue)` during `setup`, then
+  `createRoot(el).render(renderComp({ initialValue, updateValue }))`.
+  `priority: "deferred"` maps to `allowDeferred = true`.
+- `makeReactOutput()` creates one React root per element in `setup` and
+  calls `root.render(renderComp(payload))` on each value.
+- `makeReactInputWebcomponent()` defines an `HTMLElement` subclass that
+  renders into itself in `connectedCallback()`, and passes it to
+  `makeInputBindingWebComponent()`. Its `renderComp` receives
+  `{ initialValue, onNewValue }`, not `updateValue`.
+- `makeReactOutputWebComponent()` defines its own element and binding
+  instead of using `makeOutputBindingWebComponent()`.
+
+## Running without Shiny
+
+`core/src/utils.ts` exports `Shiny = window.Shiny`, which is `undefined` in
+pages without Shiny (for example a static Quarto document). Every core
+helper returns early when it is missing, so a bundle that registers
+bindings can load anywhere. Helpers that reference the global `Shiny`
+directly (instead of importing it from `utils`) do not get this guard.
+
+## The `null` payload
+
+Shiny sends `null` to `renderValue()` when a render function returns an
+empty value (for example `None` in Python). Output callbacks are typed
+`T | null` and get `null` as is; they should clear the output. See
+`news.md` and posit-dev/shiny-bindings#12.
+
+## Types for Shiny
+
+`@types/rstudio-shiny` is a dev dependency of core, installed from a git tag
+of `rstudio/shiny`. `core/src/index.ts` has a
+`/// <reference types="@types/rstudio-shiny" />`, so the `window.Shiny`,
+`JQuery`, and `$` globals are typed in packages that import core.

@@ -35,6 +35,13 @@ Contributor skills live in `.agents/skills/`; `.claude/skills` is a symlink to
 it. Only allowlisted skills are tracked, so when adding or removing one, update
 the `!/.agents/skills/<name>/` lines in `.gitignore` to match.
 
+Start with:
+
+- `memory-bank/architecture.md` - the packages, the binding helper styles, and how each registers with Shiny
+- `memory-bank/demoPkg.md` - the demo Python package and how to check a change by hand
+- `memory-bank/releasing.md` - versions, dependency ranges, `news.md`, and npm publishing
+- `memory-bank/commitConventions.md` - commit messages, PR titles, merging
+
 ## Sibling Repos
 
 - [rstudio/shiny](https://github.com/rstudio/shiny) owns the client-side
