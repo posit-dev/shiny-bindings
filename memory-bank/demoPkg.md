@@ -68,3 +68,19 @@ checking them. To type-check, run `npm run type-check` from the root
 (`tsc --noEmit -p packages/demo-pkg`). It covers `srcts/**/*.ts` and
 `srcts/**/*.tsx`. CI runs it, and also fails if the committed
 `distjs/index.js` doesn't match a fresh esbuild build.
+
+## React versions
+
+The react package supports React 18 and 19 (see its `peerDependencies`).
+The lockfile and the committed bundle use React 18. CI builds and
+type-checks once per React major: the React 18 job uses the lockfile, and
+the other jobs set the React versions in `packages/react` and
+`packages/demo-pkg`, delete `package-lock.json` and `node_modules`, and run
+`npm install`. To try React 19 locally, run the "Use React" step from
+`.github/workflows/build.yaml`, then restore with
+`git checkout package-lock.json packages/*/package.json` and `npm ci`.
+
+Don't install React 19 with `npm install react@19 -w <workspace>` one
+workspace at a time. npm then puts a separate copy of React in each
+workspace's `node_modules`, the demo bundles both, and the page fails with
+"Invalid hook call".
