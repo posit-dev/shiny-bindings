@@ -1,4 +1,4 @@
-import { LitElement, css, html } from "lit";
+import { LitElement, css, html, nothing } from "lit";
 import { property } from "lit/decorators.js";
 
 import {
@@ -27,13 +27,14 @@ export class CustomComponentEl extends LitElement {
    * The number of times the button has been clicked.
    */
   @property({ type: Number })
-  count = 0;
+  count: number | null = 0;
 
   onNewValue(payload: Payload | null) {
-    this.count = payload === null ? 0 : payload.value;
+    this.count = payload === null ? null : payload.value;
   }
 
   override render() {
+    if (this.count === null) return nothing;
     return html`
       <span>I am a webcomponent output with value:</span>
       <strong part="display">${this.count} </strong>
