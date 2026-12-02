@@ -4,6 +4,7 @@ import {
 } from "@posit-dev/shiny-bindings-core";
 import type { ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { domChildren, takeChildNodes } from "./children";
 import {
   readProps,
   resolveInitialValue,
@@ -18,7 +19,9 @@ import {
  * function of `{ el, props }` that returns the initial value for one element.
  * @param renderComp A function that renders the react component into the custom element.
  * It receives `props`, the element's `data-*` attributes as strings (like
- * `el.dataset`), and `el`, the element itself.
+ * `el.dataset`), `el`, the element itself, and `children`, the element's
+ * server-rendered contents (or `null` when it has none). Place `children` in
+ * the component to show them; Shiny inputs and outputs inside them are bound.
  * @param priority Should the value be sent right away (`"immediate"`) or wait
  * for the next event loop (`"deferred"`)? Typically left at `"immediate"`.
  */
@@ -35,6 +38,7 @@ export function makeReactInputWebcomponent<T, P extends object = Props>({
     onNewValue: (x: T) => void;
     props: P;
     el: HTMLElement;
+    children: ReactNode;
   }) => ReactNode;
   priority?: "immediate" | "deferred";
 }) {
@@ -67,6 +71,10 @@ export function makeReactInputWebcomponent<T, P extends object = Props>({
       const props = readProps<P>(this);
       this.value = resolveInitialValue(initialValue, { el: this, props });
 
+      // React clears the element on its first render, so take its
+      // server-rendered contents out first and hand them back as `children`.
+      const children = domChildren(takeChildNodes(this));
+
       // Render the react component into the root
       // Note the use of arrow functions. This makes sure the `this` stays the
       // webcomponent and doesn't get bound away by react.
@@ -77,6 +85,7 @@ export function makeReactInputWebcomponent<T, P extends object = Props>({
           onNewValue: (x) => this.onNewValue(x),
           props,
           el: this,
+          children,
         })
       );
     }

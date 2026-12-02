@@ -1,22 +1,26 @@
-from htmltools import Tag
+from htmltools import Tag, TagChild
 
 from shiny.module import resolve_id
 
 from .custom_component import custom_component_deps
 
 
-def react_input(id: str, label: str = "React", value: int = 0):
+def react_input(
+    id: str, *children: TagChild, label: str = "React", value: int = 0
+):
     """
     A shiny input to demo makeReactInput().
 
     `label` and `value` reach the React component as `props.label` and
     `props.value`, through `data-*` attributes. Like all attributes, they
-    arrive as strings.
+    arrive as strings. `children` are placed inside the tag; the React
+    component receives them as `children`.
     """
     return Tag(
         "div",
         {"class": "custom-react-input"},
         custom_component_deps,
+        *children,
         # Use resolve_id so that our component will work in a module
         id=resolve_id(id),
         data_label=label,
@@ -37,17 +41,21 @@ def react_output(id: str):
     )
 
 
-def react_webcomponent_input(id: str, label: str = "React", value: int = 0):
+def react_webcomponent_input(
+    id: str, *children: TagChild, label: str = "React", value: int = 0
+):
     """
     A shiny input to demo makeReactInputWebcomponent().
 
     `label` and `value` reach the React component as `props.label` and
     `props.value`, through `data-*` attributes. Like all attributes, they
-    arrive as strings.
+    arrive as strings. `children` are placed inside the tag; the React
+    component receives them as `children`.
     """
     return Tag(
         "react-webcomponent-input",
         custom_component_deps,
+        *children,
         # Use resolve_id so that our component will work in a module
         id=resolve_id(id),
         data_label=label,

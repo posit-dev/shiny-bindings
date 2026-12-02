@@ -94,6 +94,14 @@ The custom element owns the value. The binding only connects it to Shiny.
   `{ el, props }` (`resolveInitialValue()`). A function is always called,
   never used as the value. Shiny input values are JSON, so a value can't
   be a function anyway.
+- Children from the server (inputs only): React clears the element on its
+  first render, so `takeChildNodes()` (`react/src/children.ts`) removes
+  the child nodes before `createRoot()`. `domChildren()` hands them to
+  `renderComp` as `children`: a `display: contents` wrapper that moves the
+  nodes back in a layout effect and calls `Shiny.bindAll()` on it
+  (`unbindAll()` on cleanup). `Shiny.bindAll` is unset until Shiny starts;
+  at page load the call is skipped and Shiny's own first bind finds the
+  nodes instead.
 - Each element gets exactly one React root. Calling `createRoot()` again on
   the same element is a React error and throws away component state, so
   keep the root and call `root.render()` for later values.

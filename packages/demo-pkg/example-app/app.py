@@ -10,7 +10,7 @@ from custom_component import (
     react_webcomponent_input,
 )
 
-from shiny import App, Inputs, ui
+from shiny import App, Inputs, render, ui
 
 app_ui = ui.page_fluid(
     # Shiny sends `null` to an output when its render function returns `None`.
@@ -23,13 +23,22 @@ app_ui = ui.page_fluid(
     ),
     ui.card(
         ui.card_header("React"),
-        react_input("reactInput", label="Count from 10", value=10),
+        react_input(
+            "reactInput",
+            ui.input_text("childText", "A Shiny input passed as a child"),
+            ui.output_text("childTextOut"),
+            label="Count from 10",
+            value=10,
+        ),
         react_output("reactOutput"),
     ),
     ui.card(
         ui.card_header("React webcomponents"),
         react_webcomponent_input(
-            "reactWebcomponentInput", label="Count from 100", value=100
+            "reactWebcomponentInput",
+            ui.tags.em("Plain HTML passed as a child"),
+            label="Count from 100",
+            value=100,
         ),
         react_webcomponent_output("reactWebcomponentOutput"),
     ),
@@ -53,6 +62,10 @@ def server(input: Inputs):
         if input.clear():
             return None
         return input.reactInput()
+
+    @render.text
+    def childTextOut():
+        return f"You typed: {input.childText()}"
 
     @render_custom_output
     def reactWebcomponentOutput():
