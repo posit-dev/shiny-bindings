@@ -18,6 +18,12 @@
     "typescript": "^5.2.2"
   },
   "author": "Nick Strayer",
+  "contributors": [
+    {
+      "name": "Barret Schloerke",
+      "url": "https://github.com/schloerke"
+    }
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
