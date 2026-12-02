@@ -106,6 +106,9 @@ shadow root. The tests check:
 - Moving the React webcomponent input in the page (which runs
   `connectedCallback()` again) keeps one React root and its count.
 - The bundle loads on a plain HTML page without Shiny with no errors.
+- Clicking "Render the dynamic UI again" replaces the React input and its
+  slider. There is one `#childSlider` afterwards (the old one was unbound),
+  and the new slider sends its value.
 - The browser console has no errors or uncaught exceptions. This catches
   React failures such as "Invalid hook call".
 

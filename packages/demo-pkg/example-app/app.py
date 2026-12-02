@@ -57,7 +57,9 @@ app_ui = ui.page_fluid(
     ),
     ui.card(
         ui.card_header("React webcomponent in dynamic UI"),
+        ui.input_action_button("rerender", "Render the dynamic UI again"),
         ui.output_ui("dynamicUi"),
+        ui.output_text("childSliderOut"),
     ),
     ui.card(
         ui.card_header("Webcomponents"),
@@ -94,11 +96,18 @@ def server(input: Inputs):
     # helper is the only thing that runs it for children.
     @render.ui
     def dynamicUi():
+        # Clicking "rerender" replaces this UI. Shiny must unbind the old
+        # slider and bind the new one.
+        input.rerender()
         return react_webcomponent_input(
             "dynamicInput",
             ui.input_slider("childSlider", "A slider passed as a child", 0, 10, 5),
             label="Count from 0",
         )
+
+    @render.text
+    def childSliderOut():
+        return f"Slider: {input.childSlider()}"
 
     @render_custom_output
     def reactWebcomponentOutput():

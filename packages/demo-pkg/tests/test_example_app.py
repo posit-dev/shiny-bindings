@@ -233,3 +233,35 @@ def test_react_input_without_children_gets_none(
     expect(page.locator(f"#reactWebcomponentInput > {wrapper}")).to_have_count(1)
 
     assert console_errors == []
+
+
+def test_dynamic_ui_children_are_replaced_cleanly(
+    page: Page, app: ShinyAppProc, console_errors: list[str]
+) -> None:
+    """
+    Rendering the dynamic UI again replaces the React input and the slider
+    inside it. The old slider must be unbound (or Shiny reports a duplicate
+    id) and the new one must be bound and send its value.
+    """
+    page.goto(app.url)
+
+    slider = controller.InputSlider(page, "childSlider")
+    slider_out = controller.OutputText(page, "childSliderOut")
+    rerender = controller.InputActionButton(page, "rerender")
+
+    slider_out.expect_value("Slider: 5")
+    slider.set("8")
+    slider_out.expect_value("Slider: 8")
+
+    for _ in range(2):
+        rerender.click()
+        # The new slider starts from 5 again.
+        slider_out.expect_value("Slider: 5")
+        expect(page.locator("#childSlider")).to_have_count(1)
+        expect(page.locator("#dynamicInput button")).to_have_count(1)
+        expect(page.locator("#dynamicInput .irs-handle")).to_have_count(1)
+
+        slider.set("3")
+        slider_out.expect_value("Slider: 3")
+
+    assert console_errors == []
