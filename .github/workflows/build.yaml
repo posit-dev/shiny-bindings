@@ -46,8 +46,10 @@ jobs:
         run: npm run build
       - name: Type-check the demo
         run: npm run type-check
+      - name: Bundle the demo
+        run: npm run build -w packages/demo-pkg
       - name: Check the committed demo bundle is current
+        # The committed bundle is built with React 18 from the lockfile, so
+        # other React versions always differ from it.
         if: matrix.react == '18'
-        run: |
-          npm run build -w packages/demo-pkg
-          git diff --exit-code -- packages/demo-pkg/custom_component/distjs/
+        run: git diff --exit-code -- packages/demo-pkg/custom_component/distjs/

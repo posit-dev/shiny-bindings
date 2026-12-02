@@ -72,8 +72,9 @@ checking them. To type-check, run `npm run type-check` from the root
 ## React versions
 
 The react package supports React 18 and 19 (see its `peerDependencies`).
-The lockfile and the committed bundle use React 18. CI builds and
-type-checks once per React major: the React 18 job uses the lockfile, and
+The lockfile and the committed bundle use React 18. CI builds,
+type-checks, and bundles the demo once per React major, but only the
+React 18 job checks that the committed bundle is current: the React 18 job uses the lockfile, and
 the other jobs set the React versions in `packages/react` and
 `packages/demo-pkg`, delete `package-lock.json` and `node_modules`, and run
 `npm install`. To try React 19 locally, run the "Use React" step from
