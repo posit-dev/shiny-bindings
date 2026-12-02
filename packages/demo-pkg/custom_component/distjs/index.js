@@ -23687,6 +23687,37 @@
 
   // ../react/dist/makeReactInputWebcomponent.js
   var import_client2 = __toESM(require_client());
+  function makeReactInputWebcomponent({ tagName, initialValue, renderComp, priority = "immediate" }) {
+    class InputComponent extends HTMLElement {
+      constructor() {
+        super(...arguments);
+        this.value = initialValue;
+        this.notifyBindingOfChange = () => null;
+        this.root = null;
+      }
+      /**
+       * Function to run when there is a new value. First updates the value and
+       * then tells Shiny that there is an updated value
+       */
+      onNewValue(x2) {
+        this.value = x2;
+        this.notifyBindingOfChange(priority === "deferred");
+      }
+      connectedCallback() {
+        if (this.root) {
+          return;
+        }
+        this.root = (0, import_client2.createRoot)(this);
+        this.root.render(renderComp({
+          initialValue,
+          onNewValue: (x2) => this.onNewValue(x2)
+        }));
+      }
+    }
+    makeInputBindingWebComponent(tagName, InputComponent, {
+      registerElement: true
+    });
+  }
 
   // ../react/dist/makeReactOutput.js
   var import_client3 = __toESM(require_client());
@@ -23707,6 +23738,25 @@
 
   // ../react/dist/makeReactOutputWebComponent.js
   var import_client4 = __toESM(require_client());
+  function makeReactOutputWebComponent({ tagName, renderComp }) {
+    class OutputComponent extends HTMLElement {
+      constructor() {
+        super(...arguments);
+        this.root = null;
+      }
+      /**
+       * Render the latest value from the server. The React root is created once
+       * and reused, so component state is kept between values.
+       */
+      onNewValue(x2) {
+        this.root ??= (0, import_client4.createRoot)(this);
+        this.root.render(renderComp(x2));
+      }
+    }
+    makeOutputBindingWebComponent(tagName, OutputComponent, {
+      registerElement: true
+    });
+  }
 
   // srcts/react-components.tsx
   var import_react = __toESM(require_react());
@@ -23749,6 +23799,36 @@
       },
       "React"
     ));
+  }
+  makeReactInputWebcomponent({
+    tagName: "react-webcomponent-input",
+    initialValue: 0,
+    renderComp: ({ initialValue, onNewValue }) => /* @__PURE__ */ import_react.default.createElement(MyInput, { value: initialValue, updateValue: onNewValue })
+  });
+  makeReactOutputWebComponent({
+    tagName: "react-webcomponent-output",
+    renderComp: (payload) => /* @__PURE__ */ import_react.default.createElement(MyWebComponentOutput, { payload })
+  });
+  function MyWebComponentOutput({ payload }) {
+    const renderCount = import_react.default.useRef(0);
+    renderCount.current += 1;
+    if (payload === null)
+      return null;
+    return /* @__PURE__ */ import_react.default.createElement(
+      "div",
+      {
+        style: {
+          border: "1px solid black",
+          padding: "1rem"
+        }
+      },
+      "I am a react webcomponent output with value:",
+      " ",
+      /* @__PURE__ */ import_react.default.createElement("strong", null, payload.value),
+      " (render ",
+      renderCount.current,
+      ")"
+    );
   }
 
   // ../../node_modules/@lit/reactive-element/css-tag.js

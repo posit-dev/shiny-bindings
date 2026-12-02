@@ -15,12 +15,14 @@ packages/demo-pkg/
   srcts/
     index.ts               # imports the three files below
     plain-bindings.ts      # makeInputBinding / makeOutputBinding
-    react-components.tsx   # makeReactInput / makeReactOutput
+    react-components.tsx   # makeReactInput / makeReactOutput, and the
+                           # React webcomponent helpers
     webcomponents.ts       # lit elements + makeInput/OutputBindingWebComponent
   custom_component/        # Python package (pyproject.toml at demo-pkg root)
     custom_component.py    # HTMLDependency pointing at distjs/index.js
     plain_components.py    # div.custom-component-* UI functions
-    react_components.py    # div.custom-react-* UI functions
+    react_components.py    # div.custom-react-* and
+                           # <react-webcomponent-*> UI functions
     webcomponents.py       # <webcomponent-input> / <webcomponent-output>
     render_custom_output.py# Renderer that sends {"value": int}
     distjs/index.js        # esbuild output, committed to git
@@ -53,8 +55,10 @@ change; esbuild then picks up the new `dist/`.
 
 ## What to check
 
-For each card (Plain, React, Webcomponents), click the input button and
-confirm the output shows the new count. To check the `null` path, make a
+For each card (Plain, React, React webcomponents, Webcomponents), click
+the input button and confirm the output shows the new count. The React
+webcomponent output also shows a render count; it should keep going up,
+which shows the output reuses one React root. To check the `null` path, make a
 render function return `None` and confirm the output clears.
 
 ## Type checking

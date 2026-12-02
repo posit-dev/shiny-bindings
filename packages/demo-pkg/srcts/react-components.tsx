@@ -1,6 +1,8 @@
 import {
   makeReactInput,
+  makeReactInputWebcomponent,
   makeReactOutput,
+  makeReactOutputWebComponent,
 } from "@posit-dev/shiny-bindings-react";
 import React from "react";
 
@@ -52,5 +54,40 @@ function MyInput({
         React
       </button>
     </>
+  );
+}
+
+makeReactInputWebcomponent<number>({
+  tagName: "react-webcomponent-input",
+  initialValue: 0,
+  renderComp: ({ initialValue, onNewValue }) => (
+    <MyInput value={initialValue} updateValue={onNewValue} />
+  ),
+});
+
+makeReactOutputWebComponent<Payload>({
+  tagName: "react-webcomponent-output",
+  renderComp: (payload) => <MyWebComponentOutput payload={payload} />,
+});
+
+/**
+ * Counts its own renders in a ref. The count only keeps going up if the
+ * output reuses one React root; a new root for each value resets it to 1.
+ */
+function MyWebComponentOutput({ payload }: { payload: Payload | null }) {
+  const renderCount = React.useRef(0);
+  renderCount.current += 1;
+
+  if (payload === null) return null;
+  return (
+    <div
+      style={{
+        border: "1px solid black",
+        padding: "1rem",
+      }}
+    >
+      I am a react webcomponent output with value:{" "}
+      <strong>{payload.value}</strong> (render {renderCount.current})
+    </div>
   );
 }

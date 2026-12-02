@@ -6,6 +6,8 @@ from custom_component import (
     plain_input,
     react_output,
     react_input,
+    react_webcomponent_output,
+    react_webcomponent_input,
 )
 
 from shiny import App, Inputs, ui
@@ -20,6 +22,11 @@ app_ui = ui.page_fluid(
         ui.card_header("React"),
         react_input("reactInput"),
         react_output("reactOutput"),
+    ),
+    ui.card(
+        ui.card_header("React webcomponents"),
+        react_webcomponent_input("reactWebcomponentInput"),
+        react_webcomponent_output("reactWebcomponentOutput"),
     ),
     ui.card(
         ui.card_header("Webcomponents"),
@@ -37,6 +44,10 @@ def server(input: Inputs):
     @render_custom_output
     def reactOutput():
         return input.reactInput()
+
+    @render_custom_output
+    def reactWebcomponentOutput():
+        return input.reactWebcomponentInput()
 
     @render_custom_output
     def webcomponentOutput():
