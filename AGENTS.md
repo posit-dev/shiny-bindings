@@ -20,7 +20,7 @@ npm run build -w packages/demo-pkg      # esbuild -> packages/demo-pkg/custom_co
 ```
 
 There are no automated tests. CI (`.github/workflows/build.yaml`) runs the
-three commands above and fails if the committed demo bundle is out of date.
+commands above and fails if the committed demo bundle is out of date.
 Check behavior by hand with the demo app (see `memory-bank/demoPkg.md`).
 
 ## Memory Bank

@@ -16,7 +16,7 @@ npm view @posit-dev/shiny-bindings-react versions
 ```
 
 The root `package.json` (`@posit-dev/shiny-bindings-monorepo`) and the demo
-package are private in practice and are not published; their versions
+package are marked `"private": true` and are not published; their versions
 don't track the others.
 
 ## Dependency ranges
