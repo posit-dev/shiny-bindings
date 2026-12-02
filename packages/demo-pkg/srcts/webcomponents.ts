@@ -95,7 +95,9 @@ export class CustomInputEl
   }
 }
 
-// Setup the input binding
+// Setup the input binding. This also registers the custom element:
+// `registerElement` defaults to true when other options are given. The server
+// reads values of this type with the input handler in `webcomponents.py`.
 makeInputBindingWebComponent("webcomponent-input", CustomInputEl, {
-  registerElement: true,
+  type: "custom_component.count",
 });
