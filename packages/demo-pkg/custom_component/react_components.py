@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from htmltools import Tag, TagChild
 
 from shiny.module import resolve_id
@@ -6,14 +8,19 @@ from .custom_component import custom_component_deps
 
 
 def react_input(
-    id: str, *children: TagChild, label: str = "React", value: int = 0
+    id: str,
+    *children: TagChild,
+    label: str = "React",
+    value: int = 0,
+    max_value: int | None = None,
 ):
     """
     A shiny input to demo makeReactInput().
 
-    `label` and `value` reach the React component as `props.label` and
-    `props.value`, through `data-*` attributes. Like all attributes, they
-    arrive as strings. `children` are placed inside the tag; the React
+    `label`, `value`, and `max_value` reach the React component as
+    `props.label`, `props.value`, and `props.maxValue`, through `data-*`
+    attributes. Like all attributes, they arrive as strings. When
+    `max_value` is set, the button stops at that count. `children` are placed inside the tag; the React
     component receives them as `children`.
     """
     return Tag(
@@ -25,6 +32,7 @@ def react_input(
         id=resolve_id(id),
         data_label=label,
         data_value=value,
+        data_max_value=max_value,
     )
 
 
@@ -42,14 +50,19 @@ def react_output(id: str):
 
 
 def react_webcomponent_input(
-    id: str, *children: TagChild, label: str = "React", value: int = 0
+    id: str,
+    *children: TagChild,
+    label: str = "React",
+    value: int = 0,
+    max_value: int | None = None,
 ):
     """
     A shiny input to demo makeReactInputWebcomponent().
 
-    `label` and `value` reach the React component as `props.label` and
-    `props.value`, through `data-*` attributes. Like all attributes, they
-    arrive as strings. `children` are placed inside the tag; the React
+    `label`, `value`, and `max_value` reach the React component as
+    `props.label`, `props.value`, and `props.maxValue`, through `data-*`
+    attributes. Like all attributes, they arrive as strings. When
+    `max_value` is set, the button stops at that count. `children` are placed inside the tag; the React
     component receives them as `children`.
     """
     return Tag(
@@ -60,6 +73,7 @@ def react_webcomponent_input(
         id=resolve_id(id),
         data_label=label,
         data_value=value,
+        data_max_value=max_value,
     )
 
 

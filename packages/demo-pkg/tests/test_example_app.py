@@ -176,3 +176,60 @@ def test_children_in_dynamic_ui_are_initialized(
     expect(page.locator("#dynamicInput .irs-handle")).to_have_count(1)
 
     assert console_errors == []
+
+
+# (input id, text after one click). Both start at "5 and 7".
+MAX_INPUTS = [
+    ("reactInputMax", "6 and 7"),
+    ("reactWebcomponentInputMax", "5 and 8"),
+]
+
+
+@pytest.mark.parametrize(("input_id", "after"), MAX_INPUTS)
+def test_each_react_input_uses_its_own_props(
+    page: Page,
+    app: ShinyAppProc,
+    console_errors: list[str],
+    input_id: str,
+    after: str,
+) -> None:
+    """
+    These inputs share a binding with the ones in the cards above but start
+    from their own `value`. `data-max-value` arrives as `props.maxValue`, and
+    the button stops there.
+    """
+    page.goto(app.url)
+
+    out = controller.OutputText(page, "moreReactOut")
+    button = page.locator(f"#{input_id} button")
+
+    out.expect_value("5 and 7")
+    expect(button).to_be_enabled()
+    button.click()
+    expect(button).to_be_disabled()
+    out.expect_value(after)
+    # The first cards are unchanged.
+    expect(
+        controller.OutputUi(page, "reactOutput").loc.locator("strong")
+    ).to_have_text("10")
+
+    assert console_errors == []
+
+
+def test_react_input_without_children_gets_none(
+    page: Page, app: ShinyAppProc, console_errors: list[str]
+) -> None:
+    """
+    `children` is `null` when the element has nothing to show, so no
+    wrapper is rendered. Inputs with children get one wrapper.
+    """
+    page.goto(app.url)
+
+    wrapper = "div[style*='display: contents']"
+    expect(page.locator("#reactInputMax button")).to_have_count(1)
+    expect(page.locator(f"#reactInputMax > {wrapper}")).to_have_count(0)
+    expect(page.locator(f"#reactWebcomponentInputMax > {wrapper}")).to_have_count(0)
+    expect(page.locator(f"#reactInput > {wrapper}")).to_have_count(1)
+    expect(page.locator(f"#reactWebcomponentInput > {wrapper}")).to_have_count(1)
+
+    assert console_errors == []
