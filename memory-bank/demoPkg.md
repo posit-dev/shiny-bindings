@@ -105,6 +105,11 @@ checking them. To type-check, run `npm run type-check` from the root
 `srcts/**/*.tsx`. CI runs it, and also fails if the committed
 `distjs/index.js` doesn't match a fresh esbuild build.
 
+`type-tests/` at the repo root checks the public types of both packages
+(`npm run type-tests`). Lines that must not compile are marked with
+`// @ts-expect-error`; tsc fails if such a line has no error. For example,
+an output callback that reads its payload without a `null` check must fail.
+
 ## React versions
 
 The react package supports React 18 and 19 (see its `peerDependencies`).

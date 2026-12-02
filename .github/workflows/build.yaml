@@ -50,6 +50,8 @@ jobs:
         run: npm run check-pack
       - name: Type-check the demo
         run: npm run type-check
+      - name: Run type tests
+        run: npm run type-tests
       - name: Bundle the demo
         run: npm run build -w packages/demo-pkg
 

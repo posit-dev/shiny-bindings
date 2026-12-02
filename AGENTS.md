@@ -16,6 +16,7 @@ shiny-bindings is an npm workspaces monorepo of TypeScript helpers for writing c
 npm ci                                  # Install all workspaces from the root
 npm run build                           # tsc for core, then react (-> packages/*/dist/)
 npm run type-check                      # tsc --noEmit for the demo, which uses both packages
+npm run type-tests                      # type tests in type-tests/ (uses @ts-expect-error)
 npm run build -w packages/demo-pkg      # esbuild -> packages/demo-pkg/custom_component/distjs/index.js
 
 uv venv                                 # .venv at the repo root
