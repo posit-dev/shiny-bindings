@@ -23,12 +23,14 @@ app_ui = ui.page_fluid(
     ),
     ui.card(
         ui.card_header("React"),
-        react_input("reactInput"),
+        react_input("reactInput", label="Count from 10", value=10),
         react_output("reactOutput"),
     ),
     ui.card(
         ui.card_header("React webcomponents"),
-        react_webcomponent_input("reactWebcomponentInput"),
+        react_webcomponent_input(
+            "reactWebcomponentInput", label="Count from 100", value=100
+        ),
         react_webcomponent_output("reactWebcomponentOutput"),
     ),
     ui.card(

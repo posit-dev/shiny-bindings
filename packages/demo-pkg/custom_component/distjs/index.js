@@ -24022,15 +24022,45 @@
 
   // ../react/dist/makeReactInput.js
   var import_client = __toESM(require_client());
+
+  // ../react/dist/utils.js
+  function readProps(el) {
+    const json = el.dataset.props;
+    if (json === void 0 || json === "") {
+      return {};
+    }
+    let props;
+    try {
+      props = JSON.parse(json);
+    } catch (e5) {
+      throw new Error(`Could not parse the \`data-props\` attribute of #${el.id} as JSON: ${e5}`);
+    }
+    if (props === null || typeof props !== "object" || Array.isArray(props)) {
+      throw new Error(`The \`data-props\` attribute of #${el.id} must be a JSON object.`);
+    }
+    return props;
+  }
+  function resolveInitialValue(initialValue, args) {
+    if (typeof initialValue === "function") {
+      return initialValue(args);
+    }
+    return initialValue;
+  }
+
+  // ../react/dist/makeReactInput.js
   function makeReactInput({ name, selector, initialValue, renderComp, priority = "immediate" }) {
     makeInputBinding({
       name,
       selector,
       setup: (el, updateValue) => {
-        updateValue(initialValue);
+        const props = readProps(el);
+        const value = resolveInitialValue(initialValue, { el, props });
+        updateValue(value);
         (0, import_client.createRoot)(el).render(renderComp({
-          initialValue,
-          updateValue: (x2) => updateValue(x2, priority === "deferred")
+          initialValue: value,
+          updateValue: (x2) => updateValue(x2, priority === "deferred"),
+          props,
+          el
         }));
       }
     });
@@ -24042,7 +24072,6 @@
     class InputComponent extends HTMLElement {
       constructor() {
         super(...arguments);
-        this.value = initialValue;
         this.notifyBindingOfChange = () => null;
         this.root = null;
       }
@@ -24058,10 +24087,14 @@
         if (this.root) {
           return;
         }
+        const props = readProps(this);
+        this.value = resolveInitialValue(initialValue, { el: this, props });
         this.root = (0, import_client2.createRoot)(this);
         this.root.render(renderComp({
-          initialValue,
-          onNewValue: (x2) => this.onNewValue(x2)
+          initialValue: this.value,
+          onNewValue: (x2) => this.onNewValue(x2),
+          props,
+          el: this
         }));
       }
     }
@@ -24078,9 +24111,10 @@
       selector,
       setup: (el) => {
         const root = (0, import_client3.createRoot)(el);
+        const args = { props: readProps(el), el };
         return {
           onNewValue: (payload) => {
-            root.render(renderComp(payload));
+            root.render(renderComp(payload, args));
           }
         };
       }
@@ -24094,6 +24128,7 @@
       constructor() {
         super(...arguments);
         this.root = null;
+        this.args = null;
       }
       /**
        * Render the latest value from the server. The React root is created once
@@ -24101,7 +24136,8 @@
        */
       onNewValue(x2) {
         this.root ??= (0, import_client4.createRoot)(this);
-        this.root.render(renderComp(x2));
+        this.args ??= { props: readProps(this), el: this };
+        this.root.render(renderComp(x2, this.args));
       }
     }
     makeOutputBindingWebComponent(tagName, OutputComponent, {
@@ -24131,10 +24167,18 @@
   });
   makeReactInput({
     name: "custom-react-input",
-    initialValue: 0,
-    renderComp: ({ initialValue, updateValue }) => /* @__PURE__ */ import_react.default.createElement(MyInput, { value: initialValue, updateValue })
+    initialValue: ({ props }) => props.value ?? 0,
+    renderComp: ({ initialValue, updateValue, props }) => /* @__PURE__ */ import_react.default.createElement(
+      MyInput,
+      {
+        label: props.label ?? "React",
+        value: initialValue,
+        updateValue
+      }
+    )
   });
   function MyInput({
+    label,
     value,
     updateValue
   }) {
@@ -24148,13 +24192,20 @@
           updateValue(newVal);
         }
       },
-      "React"
+      label
     ));
   }
   makeReactInputWebcomponent({
     tagName: "react-webcomponent-input",
-    initialValue: 0,
-    renderComp: ({ initialValue, onNewValue }) => /* @__PURE__ */ import_react.default.createElement(MyInput, { value: initialValue, updateValue: onNewValue })
+    initialValue: ({ props }) => props.value ?? 0,
+    renderComp: ({ initialValue, onNewValue, props }) => /* @__PURE__ */ import_react.default.createElement(
+      MyInput,
+      {
+        label: props.label ?? "React",
+        value: initialValue,
+        updateValue: onNewValue
+      }
+    )
   });
   makeReactOutputWebComponent({
     tagName: "react-webcomponent-output",
