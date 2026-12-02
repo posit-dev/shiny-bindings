@@ -1,6 +1,7 @@
 {
   "name": "custom-component-pkg-template",
   "version": "1.0.0",
+  "private": true,
   "description": "Demo of custom JS components for Shiny for python",
   "main": "index.js",
   "scripts": {

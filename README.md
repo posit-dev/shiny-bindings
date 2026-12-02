@@ -14,4 +14,10 @@ Dependencies for both packages can be installed in the root directory with
 npm i
 ```
 
-Each package needs to be build and deployed separately. See the READMEs for each package for more information.
+Build core and then react with
+
+```bash
+npm run build
+```
+
+Each package is deployed separately. See the READMEs for each package for more information.

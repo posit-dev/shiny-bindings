@@ -23518,14 +23518,15 @@
   });
 
   // ../core/dist/utils.js
-  var Shiny2 = window.Shiny;
+  var Shiny = window.Shiny;
 
   // ../core/dist/makeInputBindingWebComponent.js
-  function makeInputBindingWebComponent(tagName, el, opts = { registerElement: true, type: null }) {
-    if (!Shiny2) {
+  function makeInputBindingWebComponent(tagName, el, opts = {}) {
+    if (!Shiny) {
       return;
     }
-    class NewCustomBinding extends Shiny2.InputBinding {
+    const { registerElement = true, type = null } = opts;
+    class NewCustomBinding extends Shiny.InputBinding {
       find(scope) {
         return $(scope).find(tagName);
       }
@@ -23533,7 +23534,7 @@
         return el2.value;
       }
       getType(_2) {
-        return opts.type ?? null;
+        return type;
       }
       subscribe(el2, callback) {
         el2.notifyBindingOfChange = (ad) => callback(ad ?? false);
@@ -23543,18 +23544,18 @@
         };
       }
     }
-    if (opts.registerElement) {
+    if (registerElement) {
       customElements.define(tagName, el);
     }
-    Shiny2.inputBindings.register(new NewCustomBinding(), `${tagName}-Binding`);
+    Shiny.inputBindings.register(new NewCustomBinding(), `${tagName}-Binding`);
   }
 
   // ../core/dist/makeInputBinding.js
   function makeInputBinding({ name, selector = `.${name}`, setup }) {
-    if (!Shiny2) {
+    if (!Shiny) {
       return;
     }
-    class NewCustomBinding extends Shiny2.InputBinding {
+    class NewCustomBinding extends Shiny.InputBinding {
       constructor() {
         super(...arguments);
         this.boundElementValues = /* @__PURE__ */ new WeakMap();
@@ -23582,15 +23583,15 @@
         this.boundElementValues.delete(el);
       }
     }
-    Shiny2.inputBindings.register(new NewCustomBinding(), `${name}-Binding`);
+    Shiny.inputBindings.register(new NewCustomBinding(), `${name}-Binding`);
   }
 
   // ../core/dist/makeOutputBinding.js
   function makeOutputBinding({ name, selector = `.${name}`, setup }) {
-    if (!Shiny2) {
+    if (!Shiny) {
       return;
     }
-    class NewCustomBinding extends Shiny2.OutputBinding {
+    class NewCustomBinding extends Shiny.OutputBinding {
       constructor() {
         super(...arguments);
         this.boundElements = /* @__PURE__ */ new WeakMap();
@@ -23612,15 +23613,16 @@
         this.getCallbacks(el).onNewValue(data);
       }
     }
-    Shiny2.outputBindings.register(new NewCustomBinding(), `${name}-Binding`);
+    Shiny.outputBindings.register(new NewCustomBinding(), `${name}-Binding`);
   }
 
   // ../core/dist/makeOutputBindingWebComponent.js
-  function makeOutputBindingWebComponent(tagName, el, opts = { registerElement: true }) {
-    if (!Shiny2) {
+  function makeOutputBindingWebComponent(tagName, el, opts = {}) {
+    if (!Shiny) {
       return;
     }
-    class NewCustomBinding extends Shiny2.OutputBinding {
+    const { registerElement = true } = opts;
+    class NewCustomBinding extends Shiny.OutputBinding {
       find(scope) {
         return $(scope).find(tagName);
       }
@@ -23628,10 +23630,10 @@
         el2.onNewValue(data);
       }
     }
-    if (opts.registerElement) {
+    if (registerElement) {
       customElements.define(tagName, el);
     }
-    Shiny2.outputBindings.register(new NewCustomBinding(), `${tagName}-Binding`);
+    Shiny.outputBindings.register(new NewCustomBinding(), `${tagName}-Binding`);
   }
 
   // srcts/plain-bindings.ts
@@ -23685,6 +23687,37 @@
 
   // ../react/dist/makeReactInputWebcomponent.js
   var import_client2 = __toESM(require_client());
+  function makeReactInputWebcomponent({ tagName, initialValue, renderComp, priority = "immediate" }) {
+    class InputComponent extends HTMLElement {
+      constructor() {
+        super(...arguments);
+        this.value = initialValue;
+        this.notifyBindingOfChange = () => null;
+        this.root = null;
+      }
+      /**
+       * Function to run when there is a new value. First updates the value and
+       * then tells Shiny that there is an updated value
+       */
+      onNewValue(x2) {
+        this.value = x2;
+        this.notifyBindingOfChange(priority === "deferred");
+      }
+      connectedCallback() {
+        if (this.root) {
+          return;
+        }
+        this.root = (0, import_client2.createRoot)(this);
+        this.root.render(renderComp({
+          initialValue,
+          onNewValue: (x2) => this.onNewValue(x2)
+        }));
+      }
+    }
+    makeInputBindingWebComponent(tagName, InputComponent, {
+      registerElement: true
+    });
+  }
 
   // ../react/dist/makeReactOutput.js
   var import_client3 = __toESM(require_client());
@@ -23705,6 +23738,25 @@
 
   // ../react/dist/makeReactOutputWebComponent.js
   var import_client4 = __toESM(require_client());
+  function makeReactOutputWebComponent({ tagName, renderComp }) {
+    class OutputComponent extends HTMLElement {
+      constructor() {
+        super(...arguments);
+        this.root = null;
+      }
+      /**
+       * Render the latest value from the server. The React root is created once
+       * and reused, so component state is kept between values.
+       */
+      onNewValue(x2) {
+        this.root ??= (0, import_client4.createRoot)(this);
+        this.root.render(renderComp(x2));
+      }
+    }
+    makeOutputBindingWebComponent(tagName, OutputComponent, {
+      registerElement: true
+    });
+  }
 
   // srcts/react-components.tsx
   var import_react = __toESM(require_react());
@@ -23739,7 +23791,7 @@
     return /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement(
       "button",
       {
-        onClick: (e5) => {
+        onClick: () => {
           const newVal = val + 1;
           setVal(newVal);
           updateValue(newVal);
@@ -23747,6 +23799,36 @@
       },
       "React"
     ));
+  }
+  makeReactInputWebcomponent({
+    tagName: "react-webcomponent-input",
+    initialValue: 0,
+    renderComp: ({ initialValue, onNewValue }) => /* @__PURE__ */ import_react.default.createElement(MyInput, { value: initialValue, updateValue: onNewValue })
+  });
+  makeReactOutputWebComponent({
+    tagName: "react-webcomponent-output",
+    renderComp: (payload) => /* @__PURE__ */ import_react.default.createElement(MyWebComponentOutput, { payload })
+  });
+  function MyWebComponentOutput({ payload }) {
+    const renderCount = import_react.default.useRef(0);
+    renderCount.current += 1;
+    if (payload === null)
+      return null;
+    return /* @__PURE__ */ import_react.default.createElement(
+      "div",
+      {
+        style: {
+          border: "1px solid black",
+          padding: "1rem"
+        }
+      },
+      "I am a react webcomponent output with value:",
+      " ",
+      /* @__PURE__ */ import_react.default.createElement("strong", null, payload.value),
+      " (render ",
+      renderCount.current,
+      ")"
+    );
   }
 
   // ../../node_modules/@lit/reactive-element/css-tag.js

@@ -3,7 +3,7 @@ import { Constructor } from "./utils";
 
 /**
  * A custom element that extends this interface will be treated as an input
- * binding by Shiny when paired with `makeInputBinding()`.
+ * binding by Shiny when paired with `makeInputBindingWebComponent()`.
  */
 export interface CustomElementInput<T = string> extends HTMLElement {
   id: string;
@@ -19,13 +19,12 @@ export interface CustomElementInput<T = string> extends HTMLElement {
  * will hook up the proper input binding and register it with Shiny.
  * @param tagName Name of the tag that corresponds to the input binding
  * @param el The custom element that extends `CustomElementInput<T>`.
- * @param opts Options for the output binding
+ * @param opts Options for the input binding
  * @param opts.registerElement Whether to register the webcomponent used for the
- * output. Defaults to true.
+ * input. Defaults to true.
  * @param opts.type The type of the input. This is used for type-checking the
  * input within Shiny. Defaults to null.
  */
-
 export function makeInputBindingWebComponent<
   T,
   El extends CustomElementInput<T> = CustomElementInput<T>
@@ -35,11 +34,13 @@ export function makeInputBindingWebComponent<
   opts: {
     registerElement?: boolean;
     type?: string | null;
-  } = { registerElement: true, type: null }
+  } = {}
 ) {
   if (!Shiny) {
     return;
   }
+
+  const { registerElement = true, type = null } = opts;
 
   class NewCustomBinding extends Shiny.InputBinding {
     override find(scope: HTMLElement): JQuery<El> {
@@ -51,7 +52,7 @@ export function makeInputBindingWebComponent<
     }
 
     override getType(_: El): string | null {
-      return opts.type ?? null;
+      return type;
     }
 
     override subscribe(
@@ -69,7 +70,7 @@ export function makeInputBindingWebComponent<
     }
   }
 
-  if (opts.registerElement) {
+  if (registerElement) {
     customElements.define(tagName, el);
   }
 

@@ -38,7 +38,7 @@ the DOM element is found and who owns the value.
 | `makeReactInput()` | `react/src/makeReactInput.ts` | wraps `makeInputBinding()` | `${name}-Binding` |
 | `makeReactOutput()` | `react/src/makeReactOutput.ts` | wraps `makeOutputBinding()` | `${name}-Binding` |
 | `makeReactInputWebcomponent()` | `react/src/makeReactInputWebcomponent.ts` | wraps `makeInputBindingWebComponent()` | `${tagName}-Binding` |
-| `makeReactOutputWebComponent()` | `react/src/makeReactOutputWebComponent.ts` | its own `Shiny.OutputBinding` subclass | `tagName` |
+| `makeReactOutputWebComponent()` | `react/src/makeReactOutputWebComponent.ts` | wraps `makeOutputBindingWebComponent()` | `${tagName}-Binding` |
 
 Note the file and export casing: `makeReactInputWebcomponent` (lowercase
 `c`) vs `makeReactOutputWebComponent`.
@@ -67,9 +67,9 @@ The custom element owns the value. The binding only connects it to Shiny.
   input handler.
 - **Output**: the element implements `CustomElementOutput<T>`
   (`onNewValue(x)`); `renderValue()` calls it.
-- Both call `customElements.define(tagName, el)` when
-  `opts.registerElement` is true (the default object is
-  `{ registerElement: true }`).
+- Both call `customElements.define(tagName, el)` unless
+  `opts.registerElement` is `false`. Each option has its own default, so
+  passing only `{ type: "x" }` still registers the element.
 
 ### React bindings
 
@@ -79,19 +79,24 @@ The custom element owns the value. The binding only connects it to Shiny.
 - `makeReactOutput()` creates one React root per element in `setup` and
   calls `root.render(renderComp(payload))` on each value.
 - `makeReactInputWebcomponent()` defines an `HTMLElement` subclass that
-  renders into itself in `connectedCallback()`, and passes it to
+  renders into itself in its first `connectedCallback()`, and passes it to
   `makeInputBindingWebComponent()`. Its `renderComp` receives
   `{ initialValue, onNewValue }`, not `updateValue`.
-- `makeReactOutputWebComponent()` defines its own element and binding
-  instead of using `makeOutputBindingWebComponent()`.
+- `makeReactOutputWebComponent()` defines an `HTMLElement` subclass that
+  creates its React root on the first value, and passes it to
+  `makeOutputBindingWebComponent()`.
+- Each element gets exactly one React root. Calling `createRoot()` again on
+  the same element is a React error and throws away component state, so
+  keep the root and call `root.render()` for later values.
 
 ## Running without Shiny
 
 `core/src/utils.ts` exports `Shiny = window.Shiny`, which is `undefined` in
 pages without Shiny (for example a static Quarto document). Every core
 helper returns early when it is missing, so a bundle that registers
-bindings can load anywhere. Helpers that reference the global `Shiny`
-directly (instead of importing it from `utils`) do not get this guard.
+bindings can load anywhere. New helpers should import `Shiny` from
+`utils` (or wrap a core helper) rather than use the global `Shiny`, which
+throws a `ReferenceError` when Shiny is missing.
 
 ## The `null` payload
 

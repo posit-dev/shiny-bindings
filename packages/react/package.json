@@ -14,16 +14,23 @@
   },
   "peerDependencies": {
     "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react-dom": "^18.2.0",
+    "@types/react": "^18.2.0"
   },
-  "devDependencies": {},
-  "dependencies": {
-    "@posit-dev/shiny-bindings-core": "^0.1.0",
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
     "@types/react": "^18.2.38",
     "@types/react-dom": "^18.2.16",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "typescript": "^5.2.2"
+  },
+  "dependencies": {
+    "@posit-dev/shiny-bindings-core": "^0.1.0"
   },
   "author": "Nick Strayer",
   "license": "MIT",

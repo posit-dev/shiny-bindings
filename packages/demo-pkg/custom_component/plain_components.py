@@ -6,7 +6,7 @@ from htmltools import Tag
 def plain_output(id: str):
     """
     A shiny output. To be paired with
-    `render_custom_component` decorator.
+    `render_custom_output` decorator.
     """
     return Tag(
         "div",
@@ -19,7 +19,7 @@ def plain_output(id: str):
 
 def plain_input(id: str):
     """
-    A shiny input to demo nameInputBinding().
+    A shiny input to demo makeInputBinding().
     """
     return Tag(
         "div",
