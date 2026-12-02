@@ -24072,7 +24072,7 @@
 
   // ../react/dist/makeReactOutput.js
   var import_client3 = __toESM(require_client());
-  function makeReactOutput({ name, selector = `.${name}`, renderComp }) {
+  function makeReactOutput({ name, selector, renderComp }) {
     makeOutputBinding({
       name,
       selector,

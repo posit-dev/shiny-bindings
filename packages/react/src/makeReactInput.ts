@@ -4,7 +4,9 @@ import { createRoot } from "react-dom/client";
 
 /**
  * Make a custom Shiny input binding using a react component.
- * @param name The name of the component.
+ * @param name The name of the binding. Used to register it with Shiny and, by
+ * default, to find elements with `class="{name}"`. No custom element is
+ * created; use the web component helpers for that.
  * @param selector The selector to use to find the element to bind to. Defaults to looking for
  * a class with the same name as the binding.
  * @param initialValue The initial value of the input
