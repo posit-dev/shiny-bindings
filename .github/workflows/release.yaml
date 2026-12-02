@@ -45,7 +45,10 @@ jobs:
       # `npm stage publish` needs npm 11.15.0 or later. Pinned to one major
       # so a new npm major can't change this job without a change here.
       - run: npm install -g npm@12
-      - run: npm ci
+      # npm 12 blocks git dependencies by default. core's dev dependency
+      # `@types/rstudio-shiny` is one, so allow those named in our own
+      # package.json files (not ones pulled in by other packages).
+      - run: npm ci --allow-git=root
 
       - name: Check versions
         env:
