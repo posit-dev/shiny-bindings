@@ -31,8 +31,9 @@ export function makeOutputBinding<T>({
   setup,
 }: {
   /**
-   * The name of the binding. This will be used to register the binding with
-   * Shiny. Must be unique.
+   * The name of the binding. Used to register it with Shiny (must be unique)
+   * and, by default, to find elements with `class="{name}"`. No custom element
+   * is created; use the web component helpers for that.
    */
   name: string;
   /**
