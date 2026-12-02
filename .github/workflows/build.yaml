@@ -10,7 +10,13 @@ permissions:
 
 jobs:
   build:
+    name: build (react ${{ matrix.react }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 19 uses the committed lockfile. Other versions are swapped in below.
+        react: ["18", "19"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -18,11 +24,35 @@ jobs:
           node-version: lts/*
           cache: npm
       - run: npm ci
+
+      - name: Use React ${{ matrix.react }}
+        if: matrix.react != '19'
+        env:
+          REACT: ^${{ matrix.react }}.0.0
+        run: |
+          npm pkg set -w packages/react \
+            "devDependencies.react=$REACT" \
+            "devDependencies.react-dom=$REACT" \
+            "devDependencies.@types/react=$REACT" \
+            "devDependencies.@types/react-dom=$REACT"
+          npm pkg set -w packages/demo-pkg \
+            "dependencies.react=$REACT" \
+            "dependencies.react-dom=$REACT"
+          # Resolve from scratch. Updating the lockfile in place leaves a
+          # separate copy of React in each workspace.
+          rm -rf package-lock.json node_modules packages/*/node_modules
+          npm install
+          npm ls react react-dom @types/react @types/react-dom
+
       - name: Build core and react
         run: npm run build
       - name: Type-check the demo
         run: npm run type-check
+      - name: Bundle the demo
+        run: npm run build -w packages/demo-pkg
+
       - name: Check the committed demo bundle is current
-        run: |
-          npm run build -w packages/demo-pkg
-          git diff --exit-code -- packages/demo-pkg/custom_component/distjs/
+        # The committed bundle is built with React 19 from the lockfile, so
+        # other React versions always differ from it.
+        if: matrix.react == '19'
+        run: git diff --exit-code -- packages/demo-pkg/custom_component/distjs/
