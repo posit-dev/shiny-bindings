@@ -39,24 +39,28 @@ def console_errors(page: Page) -> list[str]:
     return errors
 
 
-# (input id, output id, text before the value)
+# (input id, output id, text before the value, first value)
+# The React inputs get their first value from the server, as a `data-value`
+# attribute, so a count that starts above 0 shows the props arrived.
 CARDS = [
-    ("plainInput", "plainOutput", "I am a plain output with value:"),
-    ("reactInput", "reactOutput", "I am a react output with value:"),
+    ("plainInput", "plainOutput", "I am a plain output with value:", 0),
+    ("reactInput", "reactOutput", "I am a react output with value:", 10),
     (
         "reactWebcomponentInput",
         "reactWebcomponentOutput",
         "I am a react webcomponent output with value:",
+        100,
     ),
     (
         "webcomponentInput",
         "webcomponentOutput",
         "I am a webcomponent output with value:",
+        0,
     ),
 ]
 
 
-@pytest.mark.parametrize(("input_id", "output_id", "label"), CARDS)
+@pytest.mark.parametrize(("input_id", "output_id", "label", "start"), CARDS)
 def test_input_updates_output(
     page: Page,
     app: ShinyAppProc,
@@ -64,6 +68,7 @@ def test_input_updates_output(
     input_id: str,
     output_id: str,
     label: str,
+    start: int,
 ) -> None:
     page.goto(app.url)
 
@@ -74,17 +79,17 @@ def test_input_updates_output(
     value = output.loc.locator("strong")
 
     output.expect.to_contain_text(label)
-    expect(value).to_have_text("0")
+    expect(value).to_have_text(str(start))
 
     button.click()
-    expect(value).to_have_text("1")
+    expect(value).to_have_text(str(start + 1))
     button.click()
-    expect(value).to_have_text("2")
+    expect(value).to_have_text(str(start + 2))
 
     assert console_errors == []
 
 
-@pytest.mark.parametrize(("input_id", "output_id", "label"), CARDS)
+@pytest.mark.parametrize(("input_id", "output_id", "label", "start"), CARDS)
 def test_output_clears_when_server_returns_none(
     page: Page,
     app: ShinyAppProc,
@@ -92,6 +97,7 @@ def test_output_clears_when_server_returns_none(
     input_id: str,
     output_id: str,
     label: str,
+    start: int,
 ) -> None:
     """
     Shiny sends `null` when a render function returns `None`. Each output
@@ -105,7 +111,7 @@ def test_output_clears_when_server_returns_none(
     value = output.loc.locator("strong")
 
     button.click()
-    expect(value).to_have_text("1")
+    expect(value).to_have_text(str(start + 1))
 
     clear.set(True)
     # Not `to_be_empty()`: lit leaves an empty comment node in its shadow root.
@@ -114,7 +120,7 @@ def test_output_clears_when_server_returns_none(
 
     clear.set(False)
     output.expect.to_contain_text(label)
-    expect(value).to_have_text("1")
+    expect(value).to_have_text(str(start + 1))
 
     assert console_errors == []
 
