@@ -18,9 +18,10 @@ npm run build                           # tsc for core, then react (-> packages/
 npm run type-check                      # tsc --noEmit for the demo, which uses both packages
 npm run build -w packages/demo-pkg      # esbuild -> packages/demo-pkg/custom_component/distjs/index.js
 
-pip install -e "packages/demo-pkg[test]" # in a virtualenv
-playwright install chromium
-pytest packages/demo-pkg                # browser tests against the demo app
+uv venv                                 # .venv at the repo root
+uv pip install -e "packages/demo-pkg[test]"
+uv run playwright install chromium
+uv run pytest packages/demo-pkg         # browser tests against the demo app
 ```
 
 The only automated tests are the browser tests in

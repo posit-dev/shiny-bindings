@@ -57,11 +57,17 @@ change; esbuild then picks up the new `dist/`.
 ## Browser tests
 
 ```bash
-# from the repo root, in a virtualenv, after building the demo bundle
-pip install -e "packages/demo-pkg[test]"
-playwright install chromium
-pytest packages/demo-pkg
+# from the repo root, after building the demo bundle
+uv venv                    # .venv at the repo root
+uv pip install -e "packages/demo-pkg[test]"
+uv run playwright install chromium
+uv run pytest packages/demo-pkg
 ```
+
+CI sets up Python the same way posit-dev/py-shiny's
+`.github/py-shiny/setup` action does: `astral-sh/setup-uv` installs Python
+and creates and activates a venv. That action can't be reused directly,
+because it runs py-shiny's own `make` targets.
 
 The tests use pytest-playwright and Shiny's test helpers:
 `shiny.pytest.create_app_fixture` starts `example-app/app.py`, and

@@ -1,6 +1,7 @@
 **/node_modules/
 **/dist/
 venv/
+.venv/
 .claude/settings.local.json
 .context
 
