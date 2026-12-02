@@ -72,16 +72,19 @@ checking them. To type-check, run `npm run type-check` from the root
 ## React versions
 
 The react package supports React 18 and 19 (see its `peerDependencies`).
-The lockfile and the committed bundle use React 18. CI builds,
+The lockfile and the committed bundle use React 19. CI builds,
 type-checks, and bundles the demo once per React major, but only the
-React 18 job checks that the committed bundle is current: the React 18 job uses the lockfile, and
-the other jobs set the React versions in `packages/react` and
-`packages/demo-pkg`, delete `package-lock.json` and `node_modules`, and run
-`npm install`. To try React 19 locally, run the "Use React" step from
-`.github/workflows/build.yaml`, then restore with
-`git checkout package-lock.json packages/*/package.json` and `npm ci`.
+React 19 job checks that the committed bundle is current. The React 19
+job uses the lockfile. The other jobs set the React versions in
+`packages/react` and `packages/demo-pkg`, delete `package-lock.json` and
+`node_modules`, and run `npm install`. To try React 18 locally, run the
+"Use React" step from `.github/workflows/build.yaml` with `REACT=^18.0.0`,
+then restore with `git checkout package-lock.json packages/*/package.json`
+and `npm ci`.
 
-Don't install React 19 with `npm install react@19 -w <workspace>` one
+When changing React versions, set them in both workspaces before running
+one `npm install`, and check `npm ls react` shows a single copy. Don't
+install React with `npm install react@<version> -w <workspace>` one
 workspace at a time. npm then puts a separate copy of React in each
 workspace's `node_modules`, the demo bundles both, and the page fails with
 "Invalid hook call".
