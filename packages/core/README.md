@@ -101,12 +101,6 @@ npm run build
 
 This runs `tsc` and generates the production code in the `dist` folder.
 
-## Deploying
+## Releasing
 
-To deploy this package to NPM simply run
-
-```bash
-npm publish
-```
-
-This will auto build the project and publish it to NPM. Make sure to update the version number in `package.json` before publishing.
+core and react are released together from GitHub Actions. See [`memory-bank/releasing.md`](https://github.com/posit-dev/shiny-bindings/blob/main/memory-bank/releasing.md).

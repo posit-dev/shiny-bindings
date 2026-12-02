@@ -12,3 +12,4 @@ venv/
 !/.agents/skills/
 /.agents/skills/*
 !/.agents/skills/memory-bank/
+!/.agents/skills/release/
