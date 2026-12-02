@@ -55,10 +55,9 @@ Branch from `origin/main`, then:
 
 1. Set `version` to the new number in `packages/core/package.json` and
    `packages/react/package.json`.
-2. If the minor changed, update the core range in
-   `packages/react/package.json` and the core and react ranges in
-   `packages/demo-pkg/package.json` to `^<version>`. (A `^0.1.0` range does
-   not match `0.2.0`.)
+2. Set the core range in `packages/react/package.json` and the core and
+   react ranges in `packages/demo-pkg/package.json` to `^<version>`. Do
+   this on every release, so react always requires the core it ships with.
 3. Run `npm install` at the root so `package-lock.json` picks up the change.
 4. In `news.md`, rename `# Unreleased` to `# <version>`.
 5. Run the checks CI runs:

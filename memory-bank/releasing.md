@@ -27,8 +27,11 @@ an old core in `node_modules` that is missing newer exports
 (posit-dev/shiny-bindings#3 moved the ranges off `*`). After changing
 a range, run `npm install` at the root and commit `package-lock.json`.
 
-Before 1.0, a caret range only allows patch updates (`^0.1.1` matches
-`0.1.x`), so a minor bump of core needs a matching range bump in react.
+Bump the ranges to `^<version>` on every release, patch releases too.
+Otherwise react `0.1.1` would still accept core `0.1.0`, and a user who
+upgrades only react could be left with a core that is missing what the new
+react uses. (Before 1.0, a caret range only allows patch updates: `^0.1.1`
+matches `0.1.x` from `0.1.1` up.)
 
 ## news.md
 
@@ -43,9 +46,9 @@ publishing. The workflow only *stages* versions; a maintainer approves them
 with 2FA. The `release` skill (`.agents/skills/release/`) walks through it.
 
 1. In a PR, bump `version` in `packages/core/package.json` and
-   `packages/react/package.json` (same number), bump react's range on core
-   if needed, run `npm install`, and rename `# Unreleased` in `news.md` to
-   `# <version>`. Merge it.
+   `packages/react/package.json` (same number), set react's range on core
+   and the demo's ranges on both to `^<version>`, run `npm install`, and
+   rename `# Unreleased` in `news.md` to `# <version>`. Merge it.
 2. Publish a GitHub release on `main` with tag `v<version>` (e.g. `v0.1.1`).
    One tag covers both packages because they share a version. If they
    ever get their own versions, switch to per-package tags (`core/v*`,
@@ -77,6 +80,9 @@ with 2FA. The `release` skill (`.agents/skills/release/`) walks through it.
   and pack steps without staging. `npm stage` refuses a version that is
   already live, even as a dry run, so for those the workflow runs
   `npm pack --dry-run` instead.
+- A manual run with `dry-run` unchecked does stage. It runs the same
+  `news.md` check as a release, and the tag check too when started from a
+  `v*` tag. Start it from the release tag, not `main`.
 - A version can only be staged once. To re-run a release, approve or
   reject (`npm stage reject <stage-id>`) what is already staged first.
 

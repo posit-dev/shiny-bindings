@@ -33,6 +33,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    env:
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -40,13 +42,15 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
           cache: npm
-      # `npm stage publish` needs npm 11.15.0 or later.
-      - run: npm install -g npm@latest
+      # `npm stage publish` needs npm 11.15.0 or later. Pinned to one major
+      # so a new npm major can't change this job without a change here.
+      - run: npm install -g npm@12
       - run: npm ci
 
       - name: Check versions
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          # The release tag, or the tag a manual run was started from.
+          TAG: ${{ github.event.release.tag_name || (github.ref_type == 'tag' && github.ref_name) || '' }}
         run: |
           core=$(node -p "require('./packages/core/package.json').version")
           react=$(node -p "require('./packages/react/package.json').version")
@@ -59,7 +63,8 @@ jobs:
             echo "::error::Release tag $TAG does not match package version v$core"
             exit 1
           fi
-          if [ -n "$TAG" ] && grep -q '^# Unreleased' news.md; then
+          # Dry runs from `main` are expected to still have the heading.
+          if [ "$DRY_RUN" != "true" ] && grep -q '^# Unreleased' news.md; then
             echo "::error::news.md still has a '# Unreleased' heading; rename it to '# $core'"
             exit 1
           fi
@@ -69,10 +74,9 @@ jobs:
         run: npm run build
 
       - name: Stage on npm
-        env:
-          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
         run: |
           # `npm stage` ignores workspaces, so run it from each package folder.
+          staged=""
           for pkg in core react; do
             name="@posit-dev/shiny-bindings-$pkg"
             if npm view "$name@$VERSION" version >/dev/null 2>&1; then
@@ -85,6 +89,11 @@ jobs:
               (cd "packages/$pkg" && npm stage publish --access public --dry-run)
             else
               (cd "packages/$pkg" && npm stage publish --access public)
+              staged="$staged $pkg"
             fi
           done
-          echo "::notice::Staged $VERSION. Approve core, then react: npm stage list @posit-dev/shiny-bindings-core"
+          if [ -n "$staged" ]; then
+            echo "::notice::Staged $VERSION for:$staged. Approve core before react: npm stage list @posit-dev/shiny-bindings-core"
+          else
+            echo "::notice::Nothing was staged for $VERSION"
+          fi
