@@ -85,6 +85,11 @@ shadow root. The tests check:
   the value again afterwards. The "Return None from every output" switch
   at the top of the app turns this on (`controller.InputSwitch`). The
   React webcomponent render count keeps going up across it.
+- Children passed to the React inputs are shown, and a Shiny input and
+  output among them work.
+- A slider passed as a child of a React webcomponent input inside
+  `ui.output_ui()` gets its handle. Only the React helper runs Shiny's
+  initialize step in that case.
 - The browser console has no errors or uncaught exceptions. This catches
   React failures such as "Invalid hook call".
 

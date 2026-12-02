@@ -43,6 +43,10 @@ app_ui = ui.page_fluid(
         react_webcomponent_output("reactWebcomponentOutput"),
     ),
     ui.card(
+        ui.card_header("React webcomponent in dynamic UI"),
+        ui.output_ui("dynamicUi"),
+    ),
+    ui.card(
         ui.card_header("Webcomponents"),
         webcomponent_input("webcomponentInput"),
         webcomponent_output("webcomponentOutput"),
@@ -66,6 +70,16 @@ def server(input: Inputs):
     @render.text
     def childTextOut():
         return f"You typed: {input.childText()}"
+
+    # A slider needs Shiny's initialize step. Inside dynamic UI, the React
+    # helper is the only thing that runs it for children.
+    @render.ui
+    def dynamicUi():
+        return react_webcomponent_input(
+            "dynamicInput",
+            ui.input_slider("childSlider", "A slider passed as a child", 0, 10, 5),
+            label="Count from 0",
+        )
 
     @render_custom_output
     def reactWebcomponentOutput():

@@ -27,8 +27,12 @@ function DomChildren({ nodes }: { nodes: Node[] }) {
     if (!wrapper) return;
 
     wrapper.append(...nodes);
-    // `bindAll()` is missing until Shiny starts. Shiny binds the whole page
-    // when it starts, which then includes these nodes.
+    // Shiny may have looked for inputs while the nodes were out of the page
+    // (a custom element in dynamic UI is set up before Shiny looks inside
+    // it), so do both of Shiny's steps here. Both skip what is already done.
+    // The methods are missing until Shiny starts. Shiny handles the whole
+    // page when it starts, which then includes these nodes.
+    window.Shiny?.initializeInputs?.(wrapper);
     void window.Shiny?.bindAll?.(wrapper);
 
     return () => {
@@ -41,9 +45,19 @@ function DomChildren({ nodes }: { nodes: Node[] }) {
 }
 
 /**
+ * Does the node show anything? Comments and whitespace-only text do not.
+ */
+function hasContent(node: Node): boolean {
+  if (node.nodeType === Node.COMMENT_NODE) return false;
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent?.trim() !== "";
+  return true;
+}
+
+/**
  * Wrap the nodes from `takeChildNodes()` in a React element, or return
- * `null` when there are none.
+ * `null` when there is nothing to show (no nodes, or only whitespace and
+ * comments).
  */
 export function domChildren(nodes: Node[]): ReactNode {
-  return nodes.length === 0 ? null : createElement(DomChildren, { nodes });
+  return nodes.some(hasContent) ? createElement(DomChildren, { nodes }) : null;
 }

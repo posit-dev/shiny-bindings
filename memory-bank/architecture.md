@@ -98,10 +98,21 @@ The custom element owns the value. The binding only connects it to Shiny.
   first render, so `takeChildNodes()` (`react/src/children.ts`) removes
   the child nodes before `createRoot()`. `domChildren()` hands them to
   `renderComp` as `children`: a `display: contents` wrapper that moves the
-  nodes back in a layout effect and calls `Shiny.bindAll()` on it
-  (`unbindAll()` on cleanup). `Shiny.bindAll` is unset until Shiny starts;
-  at page load the call is skipped and Shiny's own first bind finds the
-  nodes instead.
+  nodes back in a layout effect, then calls `Shiny.initializeInputs()` and
+  `Shiny.bindAll()` on it (`unbindAll()` on cleanup). `children` is `null`
+  when the nodes are only whitespace and comments. Whether the two Shiny
+  calls do anything depends on when the nodes were taken out:
+  - `makeReactInput()`: `setup` runs inside Shiny's bind, after Shiny has
+    initialized the children and bound the ones whose bindings come first
+    (all built-in ones). The calls pick up the rest and make Shiny check
+    again which outputs are hidden.
+  - `makeReactInputWebcomponent()` at page load: the element is set up
+    before Shiny starts, so the methods are unset and the calls are
+    skipped. Shiny finds the nodes when it starts.
+  - `makeReactInputWebcomponent()` in dynamic UI: the element takes its
+    children out as soon as Shiny inserts the HTML, before Shiny looks
+    inside it. The calls are the only thing that initializes and binds
+    the children.
 - Each element gets exactly one React root. Calling `createRoot()` again on
   the same element is a React error and throws away component state, so
   keep the root and call `root.render()` for later values.
