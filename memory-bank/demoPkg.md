@@ -26,7 +26,8 @@ packages/demo-pkg/
     webcomponents.py       # <webcomponent-input> / <webcomponent-output>
     render_custom_output.py# Renderer that sends {"value": int}
     distjs/index.js        # esbuild output, committed to git
-  example-app/app.py       # one card per style, each input feeds its output
+  example-app/app.py       # one card per style, each input feeds its output;
+                           # a switch makes every output return None
   tests/test_example_app.py# Playwright browser tests for example-app
 ```
 
@@ -80,17 +81,16 @@ shadow root. The tests check:
   clicking the input changes the output's count.
 - The React webcomponent render count keeps going up, which shows the
   output reuses one React root.
+- Each output clears when its render function returns `None`, and shows
+  the value again afterwards. The "Return None from every output" switch
+  at the top of the app turns this on (`controller.InputSwitch`). The
+  React webcomponent render count keeps going up across it.
 - The browser console has no errors or uncaught exceptions. This catches
   React failures such as "Invalid hook call".
 
 The app loads the committed `custom_component/distjs/index.js`, so rebuild
 it before running the tests. In CI, each React job rebuilds it first, so
 the tests run against that job's React version.
-
-## What to check by hand
-
-The tests don't cover the `null` path: make a render function return
-`None` and confirm the output clears.
 
 ## Type checking
 

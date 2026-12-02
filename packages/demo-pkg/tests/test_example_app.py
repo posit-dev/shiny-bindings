@@ -84,6 +84,41 @@ def test_input_updates_output(
     assert console_errors == []
 
 
+@pytest.mark.parametrize(("input_id", "output_id", "label"), CARDS)
+def test_output_clears_when_server_returns_none(
+    page: Page,
+    app: ShinyAppProc,
+    console_errors: list[str],
+    input_id: str,
+    output_id: str,
+    label: str,
+) -> None:
+    """
+    Shiny sends `null` when a render function returns `None`. Each output
+    must clear itself, then show the value again when one comes back.
+    """
+    page.goto(app.url)
+
+    output = controller.OutputUi(page, output_id)
+    clear = controller.InputSwitch(page, "clear")
+    button = page.locator(f"#{input_id} button")
+    value = output.loc.locator("strong")
+
+    button.click()
+    expect(value).to_have_text("1")
+
+    clear.set(True)
+    # Not `to_be_empty()`: lit leaves an empty comment node in its shadow root.
+    expect(value).to_have_count(0)
+    output.expect.not_to_contain_text(label)
+
+    clear.set(False)
+    output.expect.to_contain_text(label)
+    expect(value).to_have_text("1")
+
+    assert console_errors == []
+
+
 def test_react_webcomponent_output_reuses_root(
     page: Page, app: ShinyAppProc, console_errors: list[str]
 ) -> None:
@@ -101,5 +136,12 @@ def test_react_webcomponent_output_reuses_root(
     output.expect.to_contain_text("(render 2)")
     button.click()
     output.expect.to_contain_text("(render 3)")
+
+    # A `null` value in between must not throw the root away.
+    clear = controller.InputSwitch(page, "clear")
+    clear.set(True)
+    expect(output.loc.locator("strong")).to_have_count(0)
+    clear.set(False)
+    output.expect.to_contain_text("(render 5)")
 
     assert console_errors == []
