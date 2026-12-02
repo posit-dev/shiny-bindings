@@ -2,6 +2,9 @@ name: Release
 
 # Publish core and react to npm when a GitHub release is published.
 # Bump the versions in a PR first; the release tag must be `v<version>`.
+# core and react share a version, so one tag covers both. If they ever get
+# their own versions, switch to `core/v*` and `react/v*` tags (see
+# memory-bank/releasing.md).
 # npm auth uses trusted publishing (OIDC), so no token is stored here.
 
 on:

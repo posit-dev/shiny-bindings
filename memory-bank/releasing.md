@@ -45,6 +45,10 @@ CI publishes both packages (`.github/workflows/release.yaml`):
    if needed, run `npm install`, and rename `# Unreleased` in `news.md` to
    `# <version>`. Merge it.
 2. Publish a GitHub release on `main` with tag `v<version>` (e.g. `v0.1.1`).
+   One tag covers both packages because they share a version. If they
+   ever get their own versions, switch to per-package tags (`core/v*`,
+   `react/v*`) and have the workflow publish only the package whose prefix
+   matches, like posit-dev/shinychat does with `py/v*` and `r/v*`.
 3. The workflow checks that the tag, both package versions, and `news.md`
    agree, builds, and publishes core then react. A version already on npm
    is skipped, so a failed run can be re-run.
