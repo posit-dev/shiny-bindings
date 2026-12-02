@@ -1,12 +1,12 @@
 ---
-title: "Demo Package and Manual Testing"
-description: "How packages/demo-pkg wires every helper into a Shiny for Python app, and how to use it to check a change by hand. Read before changing a helper or the demo."
+title: "Demo Package and Testing"
+description: "How packages/demo-pkg wires every helper into a Shiny for Python app, its Playwright browser tests, and how to check a change by hand. Read before changing a helper or the demo."
 ---
 
-# Demo Package and Manual Testing
+# Demo Package and Testing
 
-There are no automated tests. `packages/demo-pkg/` is the way to see a
-change work in a real Shiny app.
+`packages/demo-pkg/` is the way to see a change work in a real Shiny app.
+Its browser tests in `tests/` are the repo's only automated tests.
 
 ## Layout
 
@@ -26,7 +26,9 @@ packages/demo-pkg/
     webcomponents.py       # <webcomponent-input> / <webcomponent-output>
     render_custom_output.py# Renderer that sends {"value": int}
     distjs/index.js        # esbuild output, committed to git
-  example-app/app.py       # one card per style, each input feeds its output
+  example-app/app.py       # one card per style, each input feeds its output;
+                           # a switch makes every output return None
+  tests/test_example_app.py# Playwright browser tests for example-app
 ```
 
 The class names and tag names in the Python UI functions must match the
@@ -53,13 +55,42 @@ shiny run --reload example-app/app.py
 In another terminal, `npm run watch -w packages/core` rebuilds core on
 change; esbuild then picks up the new `dist/`.
 
-## What to check
+## Browser tests
 
-For each card (Plain, React, React webcomponents, Webcomponents), click
-the input button and confirm the output shows the new count. The React
-webcomponent output also shows a render count; it should keep going up,
-which shows the output reuses one React root. To check the `null` path, make a
-render function return `None` and confirm the output clears.
+```bash
+# from the repo root, after building the demo bundle
+uv venv                    # .venv at the repo root
+uv pip install -e "packages/demo-pkg[test]"
+uv run playwright install chromium
+uv run pytest packages/demo-pkg
+```
+
+CI sets up Python the same way posit-dev/py-shiny's
+`.github/py-shiny/setup` action does: `astral-sh/setup-uv` installs Python
+and creates and activates a venv. That action can't be reused directly,
+because it runs py-shiny's own `make` targets.
+
+The tests use pytest-playwright and Shiny's test helpers:
+`shiny.pytest.create_app_fixture` starts `example-app/app.py`, and
+`shiny.playwright.controller.OutputUi` finds each output by id. Shiny has
+no controllers for custom inputs, so the tests find buttons with
+`page.locator("#<id> button")`, which also reaches into a web component's
+shadow root. The tests check:
+
+- For each card (Plain, React, React webcomponents, Webcomponents),
+  clicking the input changes the output's count.
+- The React webcomponent render count keeps going up, which shows the
+  output reuses one React root.
+- Each output clears when its render function returns `None`, and shows
+  the value again afterwards. The "Return None from every output" switch
+  at the top of the app turns this on (`controller.InputSwitch`). The
+  React webcomponent render count keeps going up across it.
+- The browser console has no errors or uncaught exceptions. This catches
+  React failures such as "Invalid hook call".
+
+The app loads the committed `custom_component/distjs/index.js`, so rebuild
+it before running the tests. In CI, each React job rebuilds it first, so
+the tests run against that job's React version.
 
 ## Type checking
 

@@ -51,6 +51,25 @@ jobs:
       - name: Bundle the demo
         run: npm run build -w packages/demo-pkg
 
+      # Same setup as posit-dev/py-shiny's .github/py-shiny/setup action:
+      # uv installs Python and creates and activates a venv.
+      - name: Install uv
+        # setup-uv has no floating major tag, so pin an exact release.
+        uses: astral-sh/setup-uv@v10.4.1
+        with:
+          python-version: "3.13"
+          activate-environment: true
+          enable-cache: true
+          cache-dependency-glob: packages/demo-pkg/pyproject.toml
+      - name: Install the demo package and test tools
+        run: |
+          uv pip install -e "packages/demo-pkg[test]"
+          playwright install --with-deps chromium
+
+      - name: Run browser tests against the demo
+        # Uses the bundle built above, so each job tests its own React version.
+        run: pytest packages/demo-pkg
+
       - name: Check the committed demo bundle is current
         # The committed bundle is built with React 19 from the lockfile, so
         # other React versions always differ from it.

@@ -1,6 +1,9 @@
 **/node_modules/
 **/dist/
 venv/
+.venv/
+__pycache__/
+*.egg-info/
 .claude/settings.local.json
 .context
 

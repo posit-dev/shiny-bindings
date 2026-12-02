@@ -7,6 +7,12 @@ name = "custom_component"
 version = "0.1"
 dependencies = ["shiny > 0.6.1.1"]
 
+[project.optional-dependencies]
+test = ["pytest", "pytest-playwright"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
 [tool.setuptools]
 packages = ["custom_component"]
 include-package-data = true

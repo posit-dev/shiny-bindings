@@ -13,6 +13,9 @@ from custom_component import (
 from shiny import App, Inputs, ui
 
 app_ui = ui.page_fluid(
+    # Shiny sends `null` to an output when its render function returns `None`.
+    # Turn this on to check that each output clears itself.
+    ui.input_switch("clear", "Return None from every output"),
     ui.card(
         ui.card_header("Plain"),
         plain_input("plainInput"),
@@ -39,18 +42,26 @@ app_ui = ui.page_fluid(
 def server(input: Inputs):
     @render_custom_output
     def plainOutput():
+        if input.clear():
+            return None
         return input.plainInput()
 
     @render_custom_output
     def reactOutput():
+        if input.clear():
+            return None
         return input.reactInput()
 
     @render_custom_output
     def reactWebcomponentOutput():
+        if input.clear():
+            return None
         return input.reactWebcomponentInput()
 
     @render_custom_output
     def webcomponentOutput():
+        if input.clear():
+            return None
         return input.webcomponentInput()
 
 
