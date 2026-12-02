@@ -73,7 +73,7 @@ def test_input_updates_output(
     button = page.locator(f"#{input_id} button")
     value = output.loc.locator("strong")
 
-    expect(output.loc).to_contain_text(label)
+    output.expect.to_contain_text(label)
     expect(value).to_have_text("0")
 
     button.click()
@@ -96,10 +96,10 @@ def test_react_webcomponent_output_reuses_root(
     output = controller.OutputUi(page, "reactWebcomponentOutput")
     button = page.locator("#reactWebcomponentInput button")
 
-    expect(output.loc).to_contain_text("(render 1)")
+    output.expect.to_contain_text("(render 1)")
     button.click()
-    expect(output.loc).to_contain_text("(render 2)")
+    output.expect.to_contain_text("(render 2)")
     button.click()
-    expect(output.loc).to_contain_text("(render 3)")
+    output.expect.to_contain_text("(render 3)")
 
     assert console_errors == []
