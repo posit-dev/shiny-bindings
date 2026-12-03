@@ -2,6 +2,11 @@
  * A safe Shiny object that reflects we may be in an environment without Shiny
  * e.g. a static quarto document.
  *
+ * Internal: left out of the published `.d.ts` files (`stripInternal`), because
+ * its type comes from the `@types/rstudio-shiny` dev dependency, which users
+ * don't install.
+ *
+ * @internal
  */
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export const Shiny: typeof window.Shiny | undefined = window.Shiny;

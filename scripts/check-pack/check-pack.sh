@@ -43,10 +43,9 @@ if [ -e "$nested" ]; then
 fi
 
 cp "$here/consumer.tsx" .
-# With skipLibCheck, like most projects. Without it, core's utils.d.ts fails:
-# it uses `window.Shiny`, whose type comes from the `@types/rstudio-shiny`
-# dev dependency that users don't install.
-npx tsc --noEmit --strict --skipLibCheck \
+# Without skipLibCheck, so errors in the published .d.ts files show up (for
+# example, a type that needs one of our dev dependencies).
+npx tsc --noEmit --strict --skipLibCheck false \
   --jsx react --esModuleInterop \
   --target es2021 --module es2020 --moduleResolution node \
   --lib es2021,DOM,DOM.Iterable \
