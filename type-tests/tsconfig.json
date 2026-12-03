@@ -8,8 +8,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
-    "jsx": "react",
-    "noUnusedLocals": false
+    "jsx": "react"
   },
   "include": ["*.ts", "*.tsx"]
 }
