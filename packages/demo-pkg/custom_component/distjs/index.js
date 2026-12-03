@@ -24946,7 +24946,7 @@
     n4({ type: Number })
   ], CustomInputEl.prototype, "value", 2);
   makeInputBindingWebComponent("webcomponent-input", CustomInputEl, {
-    registerElement: true
+    type: "custom_component.count"
   });
 })();
 /*! Bundled license information:

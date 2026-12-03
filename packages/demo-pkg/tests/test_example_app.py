@@ -14,29 +14,12 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import ConsoleMessage, Page, expect
+from playwright.sync_api import Page, expect
 from shiny.playwright import controller
 from shiny.pytest import create_app_fixture
 from shiny.run import ShinyAppProc
 
 app = create_app_fixture(Path(__file__).parent.parent / "example-app" / "app.py")
-
-
-@pytest.fixture
-def console_errors(page: Page) -> list[str]:
-    """Collect browser console errors and uncaught exceptions."""
-    errors: list[str] = []
-
-    def on_console(msg: ConsoleMessage) -> None:
-        # Ignore missing files such as favicon.ico; they aren't from our code.
-        if msg.type == "error" and not msg.text.startswith(
-            "Failed to load resource"
-        ):
-            errors.append(msg.text)
-
-    page.on("console", on_console)
-    page.on("pageerror", lambda err: errors.append(str(err)))
-    return errors
 
 
 # (input id, output id, text before the value, first value)

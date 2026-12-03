@@ -29,6 +29,9 @@ packages/demo-pkg/
   example-app/app.py       # one card per style, each input feeds its output;
                            # a switch makes every output return None
   tests/test_example_app.py# Playwright browser tests for example-app
+  tests/test_registration.py# binding names, custom elements, moved
+                           # elements, and a page without Shiny
+  tests/conftest.py        # `console_errors` fixture shared by the tests
 ```
 
 The class names and tag names in the Python UI functions must match the
@@ -90,6 +93,15 @@ shadow root. The tests check:
 - A slider passed as a child of a React webcomponent input inside
   `ui.output_ui()` gets its handle. Only the React helper runs Shiny's
   initialize step in that case.
+- Every helper registers its binding as `<name or tagName>-Binding`, and
+  every custom element is defined.
+- The web component input passes `{ type }` without `registerElement`. The
+  element is still defined, and its value reaches the server with that
+  type (Shiny's input name becomes `id:type`). The Python side reads it
+  with an input handler in `custom_component/webcomponents.py`.
+- Moving the React webcomponent input in the page (which runs
+  `connectedCallback()` again) keeps one React root and its count.
+- The bundle loads on a plain HTML page without Shiny with no errors.
 - The browser console has no errors or uncaught exceptions. This catches
   React failures such as "Invalid hook call".
 
