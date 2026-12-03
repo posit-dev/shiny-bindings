@@ -1,6 +1,6 @@
 # Unreleased
 
-- `@posit-dev/shiny-bindings-core`'s type files no longer fail to compile in projects with `skipLibCheck: false`. They used to refer to a type from `@types/rstudio-shiny`, which users don't install. (#PR)
+- `@posit-dev/shiny-bindings-core`'s type files no longer fail to compile in projects with `skipLibCheck: false`. They used to refer to a type from `@types/rstudio-shiny`, which users don't install. (#36)
 - `makeReactInput()` and `makeReactInputWebcomponent()` now keep the element's server-rendered contents. React used to clear them on its first render. `renderComp()` receives them as `children` (or `null` when there are none); place them in the component to show them. They are moved in as-is, not turned into React elements, and Shiny inputs and outputs inside them are bound. (#9, #22)
 - The React helpers can now get props from the server. `renderComp()` receives the element's `data-*` attributes as `props` (strings, named like `el.dataset`), along with `el`, the element itself. In Python, htmltools writes `data_label="Hi"` as `data-label="Hi"`. Inputs get them in their argument object; outputs get `{ props, el }` as a second argument. A second type parameter, `P`, types the props. `initialValue` can also be a function of `{ el, props }`, so each input can start from its own value. (#8, #21)
 - `@posit-dev/shiny-bindings-react` now supports React 19. Its `react`, `react-dom`, and `@types/react` peer dependencies accept `^18.2.0 || ^19.0.0`. (#10, #24)
