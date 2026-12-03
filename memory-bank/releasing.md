@@ -33,6 +33,11 @@ upgrades only react could be left with a core that is missing what the new
 react uses. (Before 1.0, a caret range only allows patch updates: `^0.1.1`
 matches `0.1.x` from `0.1.1` up.)
 
+`npm run check-pack` (run in CI) packs both packages, installs the tarballs
+in a new project, and fails if react's range on core doesn't match core's
+version. It also type-checks and bundles `scripts/check-pack/consumer.tsx`,
+which uses every export, against the tarballs.
+
 ## news.md
 
 `news.md` at the repo root covers both packages. Add user-facing changes

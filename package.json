@@ -5,7 +5,8 @@
   "description": "Typescript types of component helpers for building JS extensions for Shiny apps",
   "scripts": {
     "build": "npm run build -w packages/core && npm run build -w packages/react",
-    "type-check": "tsc --noEmit -p packages/demo-pkg"
+    "type-check": "tsc --noEmit -p packages/demo-pkg",
+    "check-pack": "./scripts/check-pack/check-pack.sh"
   },
   "author": "Nick Strayer",
   "license": "MIT",
