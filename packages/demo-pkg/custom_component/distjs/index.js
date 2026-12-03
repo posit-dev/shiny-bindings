@@ -24190,6 +24190,9 @@
       );
     }
   });
+  function maxOf(props) {
+    return props.maxValue === void 0 ? void 0 : Number(props.maxValue);
+  }
   makeReactInput({
     name: "custom-react-input",
     initialValue: ({ props }) => Number(props.value ?? 0),
@@ -24198,6 +24201,7 @@
       {
         label: props.label ?? "React",
         value: initialValue,
+        max: maxOf(props),
         updateValue
       },
       children
@@ -24206,6 +24210,7 @@
   function MyInput({
     label,
     value,
+    max,
     updateValue,
     children
   }) {
@@ -24213,6 +24218,7 @@
     return /* @__PURE__ */ import_react2.default.createElement(import_react2.default.Fragment, null, /* @__PURE__ */ import_react2.default.createElement(
       "button",
       {
+        disabled: max !== void 0 && val >= max,
         onClick: () => {
           const newVal = val + 1;
           setVal(newVal);
@@ -24230,6 +24236,7 @@
       {
         label: props.label ?? "React",
         value: initialValue,
+        max: maxOf(props),
         updateValue: onNewValue
       },
       children

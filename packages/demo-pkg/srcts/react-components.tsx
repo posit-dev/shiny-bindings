@@ -26,7 +26,13 @@ makeReactOutput<Payload>({
 });
 
 /** Props sent from Python as `data-*` attributes. Values are strings. */
-type InputProps = { label?: string; value?: string };
+/** `maxValue` comes from `data-max-value`, named like `el.dataset`. */
+type InputProps = { label?: string; value?: string; maxValue?: string };
+
+/** The highest count, or `undefined` when there is none. */
+function maxOf(props: InputProps): number | undefined {
+  return props.maxValue === undefined ? undefined : Number(props.maxValue);
+}
 
 makeReactInput<number, InputProps>({
   name: "custom-react-input",
@@ -35,6 +41,7 @@ makeReactInput<number, InputProps>({
     <MyInput
       label={props.label ?? "React"}
       value={initialValue}
+      max={maxOf(props)}
       updateValue={updateValue}
     >
       {children}
@@ -45,11 +52,13 @@ makeReactInput<number, InputProps>({
 function MyInput({
   label,
   value,
+  max,
   updateValue,
   children,
 }: {
   label: string;
   value: number;
+  max?: number;
   updateValue: (val: number) => void;
   children?: React.ReactNode;
 }) {
@@ -58,6 +67,7 @@ function MyInput({
   return (
     <>
       <button
+        disabled={max !== undefined && val >= max}
         onClick={() => {
           const newVal = val + 1;
           setVal(newVal);
@@ -78,6 +88,7 @@ makeReactInputWebcomponent<number, InputProps>({
     <MyInput
       label={props.label ?? "React"}
       value={initialValue}
+      max={maxOf(props)}
       updateValue={onNewValue}
     >
       {children}

@@ -88,6 +88,10 @@ shadow root. The tests check:
   the value again afterwards. The "Return None from every output" switch
   at the top of the app turns this on (`controller.InputSwitch`). The
   React webcomponent render count keeps going up across it.
+- A second input for each React helper starts from its own `value`, and
+  `data-max-value` arrives as `props.maxValue` (the button stops there).
+  These inputs have no children, so no `display: contents` wrapper is
+  rendered; the inputs with children get one.
 - Children passed to the React inputs are shown, and a Shiny input and
   output among them work.
 - A slider passed as a child of a React webcomponent input inside

@@ -43,6 +43,19 @@ app_ui = ui.page_fluid(
         react_webcomponent_output("reactWebcomponentOutput"),
     ),
     ui.card(
+        # A second input for each React helper, with no children. Each one
+        # starts from its own `value`, and stops at `max_value`.
+        ui.card_header("More React inputs, each with its own props"),
+        react_input("reactInputMax", label="Count from 5 to 6", value=5, max_value=6),
+        react_webcomponent_input(
+            "reactWebcomponentInputMax",
+            label="Count from 7 to 8",
+            value=7,
+            max_value=8,
+        ),
+        ui.output_text("moreReactOut"),
+    ),
+    ui.card(
         ui.card_header("React webcomponent in dynamic UI"),
         ui.output_ui("dynamicUi"),
     ),
@@ -66,6 +79,12 @@ def server(input: Inputs):
         if input.clear():
             return None
         return input.reactInput()
+
+    @render.text
+    def moreReactOut():
+        return (
+            f"{input.reactInputMax()} and {input.reactWebcomponentInputMax()}"
+        )
 
     @render.text
     def childTextOut():
