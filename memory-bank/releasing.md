@@ -67,6 +67,14 @@ with 2FA. The `release` skill (`.agents/skills/release/`) walks through it.
 
    `npm stage` needs npm 11.15.0 or later.
 
+5. Check that each package README covers the release's `news.md` bullets
+   before tagging. The README ships in the tarball and is the npm page, so
+   a doc fix after release waits for the next version.
+6. After both versions are live, file issues in the repos that pin these
+   packages or document them: the py-shiny package templates, the
+   py-shiny-site custom components guide, and py-shiny-validate. The
+   `release` skill lists the exact files (step 8).
+
 ## npm and GitHub setup
 
 - Each package has a trusted publisher on npmjs.com: repo
