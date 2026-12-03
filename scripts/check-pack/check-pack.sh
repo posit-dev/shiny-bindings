@@ -16,7 +16,7 @@ here="$root/scripts/check-pack"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-npm pack --silent -w packages/core -w packages/react --pack-destination "$tmp" >/dev/null
+npm pack --loglevel=error -w packages/core -w packages/react --pack-destination "$tmp" >/dev/null
 
 version_of() {
   node -p "require('$root/node_modules/$1/package.json').version"
@@ -24,7 +24,7 @@ version_of() {
 
 cd "$tmp"
 npm init -y >/dev/null
-npm install --no-audit --no-fund --silent \
+npm install --no-audit --no-fund --loglevel=error \
   ./posit-dev-shiny-bindings-core-*.tgz \
   ./posit-dev-shiny-bindings-react-*.tgz \
   "react@$(version_of react)" \
