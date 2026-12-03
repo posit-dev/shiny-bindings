@@ -20,8 +20,8 @@ def react_input(
     `label`, `value`, and `max_value` reach the React component as
     `props.label`, `props.value`, and `props.maxValue`, through `data-*`
     attributes. Like all attributes, they arrive as strings. When
-    `max_value` is set, the button stops at that count. `children` are placed inside the tag; the React
-    component receives them as `children`.
+    `max_value` is set, the button stops at that count. `children` are
+    placed inside the tag; the React component receives them as `children`.
     """
     return Tag(
         "div",
@@ -62,8 +62,8 @@ def react_webcomponent_input(
     `label`, `value`, and `max_value` reach the React component as
     `props.label`, `props.value`, and `props.maxValue`, through `data-*`
     attributes. Like all attributes, they arrive as strings. When
-    `max_value` is set, the button stops at that count. `children` are placed inside the tag; the React
-    component receives them as `children`.
+    `max_value` is set, the button stops at that count. `children` are
+    placed inside the tag; the React component receives them as `children`.
     """
     return Tag(
         "react-webcomponent-input",
