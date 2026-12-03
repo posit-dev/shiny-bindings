@@ -2,6 +2,10 @@
 Browser tests for how the helpers register with Shiny and the browser:
 binding names, custom elements, input types, moving an element, and loading
 the bundle on a page without Shiny.
+
+Some checks read Shiny's private state (`bindingNames`, `$inputValues`).
+Shiny can change these in any release; if one of these tests breaks after a
+Shiny update, check those names first.
 """
 
 from __future__ import annotations
@@ -112,11 +116,15 @@ def test_bundle_loads_without_shiny(
 ) -> None:
     """
     Pages without Shiny (such as a static Quarto document) can load the
-    bundle. The helpers must do nothing rather than throw.
+    bundle. The helpers must do nothing rather than throw, including the
+    custom elements, which still run their `connectedCallback()`.
     """
     html = tmp_path / "index.html"
     html.write_text(
         f'<!doctype html><script src="{BUNDLE.as_uri()}"></script>'
+        "<webcomponent-input></webcomponent-input>"
+        "<webcomponent-output></webcomponent-output>"
+        "<react-webcomponent-input></react-webcomponent-input>"
         "<react-webcomponent-output></react-webcomponent-output>"
         "<p>loaded</p>"
     )
