@@ -6,7 +6,8 @@
   "scripts": {
     "build": "npm run build -w packages/core && npm run build -w packages/react",
     "type-check": "tsc --noEmit -p packages/demo-pkg",
-    "check-pack": "./scripts/check-pack/check-pack.sh"
+    "check-pack": "./scripts/check-pack/check-pack.sh",
+    "type-tests": "tsc -p type-tests"
   },
   "author": "Nick Strayer",
   "license": "MIT",
