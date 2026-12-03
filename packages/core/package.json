@@ -14,7 +14,7 @@
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {
-    "@types/rstudio-shiny": "git+https://github.com/rstudio/shiny.git#v1.7.4",
+    "@types/rstudio-shiny": "npm:@posit/shiny@^1.11.1",
     "typescript": "^5.2.2"
   },
   "author": "Nick Strayer",

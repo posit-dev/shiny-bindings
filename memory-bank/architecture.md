@@ -135,7 +135,17 @@ empty value (for example `None` in Python). Output callbacks are typed
 
 ## Types for Shiny
 
-`@types/rstudio-shiny` is a dev dependency of core, installed from a git tag
-of `rstudio/shiny`. `core/src/index.ts` has a
-`/// <reference types="@types/rstudio-shiny" />`, so the `window.Shiny`,
-`JQuery`, and `$` globals are typed in packages that import core.
+`@types/rstudio-shiny` is a dev dependency of core and react. It is an npm
+alias, `npm:@posit/shiny@^1.11.1`: Shiny publishes its types as
+`@posit/shiny`, and the alias keeps them in `node_modules/@types/`. npm may
+lag Shiny's GitHub tags (1.11.1 was the newest on npm when 1.15.0 was
+tagged); our code only uses the long-stable binding classes, so that's fine.
+TypeScript loads every package in `node_modules/@types/` by default, which
+types the `window.Shiny`, `JQuery`, and `$` globals while building. Each
+package that uses `window.Shiny` must list it; don't rely on another
+workspace's copy being hoisted.
+
+Users don't get these types. The published `.d.ts` files must not need them
+(`npm run check-pack` checks this with `skipLibCheck` off), so internal
+values typed with them, like `Shiny` in `core/src/utils.ts`, are marked
+`@internal` and left out by `stripInternal`.
